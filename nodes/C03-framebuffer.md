@@ -37,19 +37,21 @@ none: imported
 - **C03-AC-5** — `parse_fb_info` refuses an empty or comma-less `virtual_size`, a non-numeric `bits_per_pixel` or `stride`, and a stride shorter than a row. *Verify:* `fbdev::tests::rejects_garbage` in `src/fbdev.rs`.
 - **C03-AC-6** — 24 bpp is a 3-byte format; 8 and 1 bpp are refused with `Error::Unsupported`. *Verify:* `fbdev::tests::depths` in `src/fbdev.rs`.
 - **C03-AC-7** — A full present at 32 bpp on a device whose stride is wider than a row writes every visible pixel at its row's offset and never touches the row padding, and the device file never grows. *Verify:* `full_present_at_32_bpp_with_padded_stride` in `tests/fbdev.rs`.
-- **C03-AC-8** — At 16 and 24 bpp (the 24 bpp stride padded), the device's format has 2 and 3 bytes a pixel, and a full present writes every visible pixel quantized to that format, leaving the padding untouched. *Verify:* `full_present_at_16_and_24_bpp` in `tests/fbdev.rs`.
+- **C03-AC-8** — At 16 and 24 bpp (both strides padded), the device's format has 2 and 3 bytes a pixel, and a full present writes every visible pixel quantized to that format, leaving the padding untouched. *Verify:* `full_present_at_16_and_24_bpp` in `tests/fbdev.rs`.
 - **C03-AC-9** — At 24 bpp the device's pixels are little-endian (`[B, G, R]` in memory). *Verify:* unpinned: the test reads pixels back through the device's own format, so a big-endian 24 bpp format passes it too.
 - **C03-AC-10** — `present_rect` writes only the pixels of its rectangle. *Verify:* `present_rect_writes_only_its_rectangle` in `tests/fbdev.rs`.
 - **C03-AC-11** — A frame smaller than the screen leaves the rest of the screen untouched, and a larger frame is clipped to the screen. *Verify:* `a_smaller_frame_leaves_the_rest_untouched_and_a_larger_one_is_clipped` in `tests/fbdev.rs`.
-- **C03-AC-12** — With no `mode` file, the first line of `modes` gives the visible size: on a double-height virtual screen the size is the mode's, and `clear` writes XRGB8888 bytes to the visible rows only. *Verify:* `panning_virtual_size_uses_the_visible_mode` in `tests/fbdev.rs`.
+- **C03-AC-12** — With no `mode` file, `modes` gives the visible size: on a double-height virtual screen the size is the mode's, and `clear` writes XRGB8888 bytes to the visible rows only. *Verify:* `panning_virtual_size_uses_the_visible_mode` in `tests/fbdev.rs`.
 - **C03-AC-13** — `Framebuffer` implements `Present`: through `&mut dyn Present`, `size` is the screen's size and `present` fills it (RGB565 at 16 bpp). *Verify:* `works_through_the_present_trait` in `tests/fbdev.rs`.
 - **C03-AC-14** — `open_paths` reports a missing sysfs directory or device as `Error::Io`, an 8 bpp (palette) device as `Error::Unsupported`, and a stride shorter than a row as `Error::Protocol`. *Verify:* `clean_errors` in `tests/fbdev.rs`.
 - **C03-AC-15** — The current mode (`mode`) wins over the driver's mode list (`modes`), whose first entry is only the preferred mode. *Verify:* `the_current_mode_wins_over_the_mode_list` in `tests/fbdev.rs`.
-- **C03-AC-16** — Presents land at the current pan offset, which is re-read on every present: after the console pans back to `0,0`, the next present follows it. *Verify:* `presents_land_at_the_current_pan_offset` in `tests/fbdev.rs`.
+- **C03-AC-16** — Presents land at the current vertical pan offset (the second number in `pan`), which is re-read on every present: after the console pans back to `0,0`, the next present follows it. *Verify:* `presents_land_at_the_current_pan_offset` in `tests/fbdev.rs`.
 - **C03-AC-17** — `Framebuffer::open` and `open_index(n)` use `/sys/class/graphics/fb<n>` and `/dev/fb<n>`. *Verify:* unpinned: no test opens a real framebuffer.
 - **C03-AC-18** — A `mode` file that does not parse falls back to `modes`, and an unreadable or malformed `pan` file counts as offset `0,0`. *Verify:* unpinned: no test writes such files.
 - **C03-AC-19** — Rows that span the whole stride go out in one positioned write. *Verify:* unpinned: the tests see the bytes written, not the number of writes.
 - **C03-AC-20** — I/O errors name the file or device they came from. *Verify:* unpinned: no test checks an error's message.
+- **C03-AC-21** — With no `mode` file, it is the first line of `modes` (the preferred mode) that gives the visible size. *Verify:* unpinned: the test's `modes` file has one line, so reading its last line instead passes too.
+- **C03-AC-22** — The horizontal pan offset (the first number in `pan`) shifts presents right by that many pixels. *Verify:* unpinned: every test's `pan` has an x offset of 0, so ignoring it fails no test.
 
 ## Risks
 - Everything is tested against ordinary files; no test runs on a real framebuffer, where the console (fbcon)
@@ -57,3 +59,4 @@ none: imported
 - The pixel layouts assume a little-endian framebuffer (every x86 and ARM console in practice); 24 bpp's byte
   order is not pinned (C03-AC-9).
 - The pan offset is read from sysfs on every present; the console can pan between that read and the write.
+- The horizontal pan offset is never tested (C03-AC-22).
