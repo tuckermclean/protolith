@@ -41,10 +41,10 @@ none: imported
 
 ## Gate
 - **P02-AC-1** — `packet_len` gives 32 for an error and a core event, `32 + 4 × length` (the 32-bit length at bytes 4..8) for a reply and for a `GenericEvent` with or without the send-event bit, 32 + 4 × `u32::MAX` without overflow, and `None` for a 3-byte reply head. *Verify:* `x11::proto::event::tests::packet_lengths` in `src/x11/proto/event.rs`.
-- **P02-AC-2** — A `KeyPress` decodes every `InputEvent` field at the protocol's offsets (signed coordinates included) and its sequence, with `send_event` false. *Verify:* `x11::proto::event::tests::key_press_carries_every_field` in `src/x11/proto/event.rs`.
+- **P02-AC-2** — A `KeyPress` decodes the detail, time, root, event, the four signed coordinates and the state at the protocol's offsets, and its sequence, with `send_event` false. *Verify:* `x11::proto::event::tests::key_press_carries_every_field` in `src/x11/proto/event.rs`.
 - **P02-AC-3** — Codes 3 to 8 decode as `KeyRelease`, `ButtonPress`, `ButtonRelease`, `MotionNotify`, `EnterNotify` and `LeaveNotify`. *Verify:* `x11::proto::event::tests::input_event_codes` in `src/x11/proto/event.rs`.
 - **P02-AC-4** — `LeaveNotify`'s mode is byte 30. *Verify:* `x11::proto::event::tests::crossing_mode_is_decoded` in `src/x11/proto/event.rs`.
-- **P02-AC-5** — `Expose` (window, area, count), `ConfigureNotify` (the window at bytes 8..12, signed position, size), `DestroyNotify`, `UnmapNotify`, `MapNotify`, `ReparentNotify` (window, parent), `FocusIn`/`FocusOut` (window, mode), `PropertyNotify` (window, atom, state) and `MappingNotify` (request, first keycode, count) decode their fields at the protocol's offsets. *Verify:* `x11::proto::event::tests::structure_events` in `src/x11/proto/event.rs`.
+- **P02-AC-5** — `Expose` (window, area, count), `ConfigureNotify` (the window at bytes 8..12, signed position, size), `DestroyNotify`, `UnmapNotify`, `MapNotify`, `ReparentNotify` (window, parent), `FocusIn` (window, mode), `FocusOut` (window), `PropertyNotify` (window, atom, state) and `MappingNotify` (request, first keycode, count) decode their fields at the protocol's offsets. *Verify:* `x11::proto::event::tests::structure_events` in `src/x11/proto/event.rs`.
 - **P02-AC-6** — `MapRequest` decodes parent and window, and its `window()` is the window, not the parent; `ConfigureRequest` decodes every field (stack mode from byte 1, value mask from bytes 26..28); the synthetic `ConfigureNotify` that P04's `configure_notify` builds decodes back to its values. *Verify:* `x11::proto::event::tests::window_manager_events` in `src/x11/proto/event.rs`.
 - **P02-AC-7** — A `ClientMessage` built by P04's `client_message` decodes back to its window, format 32, type and five data words. *Verify:* `x11::proto::event::tests::client_message_matches_the_encoder` in `src/x11/proto/event.rs`.
 - **P02-AC-8** — The send-event bit is reported in `send_event` and masked off, so a sent `Expose` decodes as `Expose`. *Verify:* `x11::proto::event::tests::send_event_bit_is_reported_and_masked` in `src/x11/proto/event.rs`.
@@ -54,6 +54,8 @@ none: imported
 - **P02-AC-12** — `packet_len` returns `None` for a head under 8 bytes that is not a reply. *Verify:* unpinned: only a short reply head is tested.
 - **P02-AC-13** — `EnterNotify`'s mode is byte 30. *Verify:* unpinned: the only `EnterNotify` tested has mode 0 in an all-zero buffer.
 - **P02-AC-14** — `RawEvent::window` gives the event window (not the child) of input and crossing events. *Verify:* unpinned: only `MapRequest`'s `window()` is tested directly.
+- **P02-AC-15** — `FocusOut`'s mode is byte 8, so a grab's focus-out (mode 1) is told apart. *Verify:* `x11::connection::tests::close_request_and_focus_and_crossing` in `src/x11/connection.rs`.
+- **P02-AC-16** — `InputEvent::child` is read from bytes 16..20. *Verify:* unpinned: the only `KeyPress` tested has child 0, so a decoder that always gives 0 fails no test.
 
 ## Risks
 - Only the events the crate selects are decoded; anything else is `Other(code)`, with its fields dropped, and
@@ -64,4 +66,5 @@ none: imported
   changes `src/x11/connection.rs` too.
 - Two tests rely on P04's encoders (`client_message`, `configure_notify`), while P04 uses this file's `EVENT_LEN`
   and `code`; the graph records only P04 → P02.
-- Some decoding is unpinned (P02-AC-12 to P02-AC-14).
+- Some decoding is unpinned (P02-AC-12 to P02-AC-14, P02-AC-16), and `FocusOut`'s mode rests on a test of the x11
+  area (P02-AC-15).

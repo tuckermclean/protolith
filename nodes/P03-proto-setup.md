@@ -42,7 +42,7 @@ none: imported
 
 ## Gate
 - **P03-AC-1** — The setup request for `MIT-MAGIC-COOKIE-1` and 16 bytes of data is 48 bytes: `'l'`, 0, protocol 11.0, the name's length 18 and the data's length 16, two unused bytes, the name padded with two zero bytes, then the data; with no authorization it is 12 bytes. *Verify:* `x11::proto::setup::tests::setup_request_bytes` in `src/x11/proto/setup.rs`.
-- **P03-AC-2** — `parse_setup_reply` reads every field of a one-screen reply (release, resource-id base and mask, maximum request length, image byte order 0 as `LsbFirst`, keycodes 8 to 255, vendor, formats, root, root visual and depth, size, white pixel, and the depths with their visuals), and `has_window_manager` is true when the root's input masks hold `SubstructureRedirect`. *Verify:* `x11::proto::setup::tests::parses_every_field` in `src/x11/proto/setup.rs`.
+- **P03-AC-2** — `parse_setup_reply` reads these fields of a one-screen reply (release, resource-id base and mask, maximum request length, image byte order 0 as `LsbFirst`, keycodes 8 to 255, vendor, formats, root, root visual and depth, size, white pixel, and the depths with their visuals), and `has_window_manager` is true when the root's input masks hold `SubstructureRedirect`. *Verify:* `x11::proto::setup::tests::parses_every_field` in `src/x11/proto/setup.rs`.
 - **P03-AC-3** — A reply with two screens gives both; image byte order 1 is `MsbFirst`; `has_window_manager` is false without the `SubstructureRedirect` bit. *Verify:* `x11::proto::setup::tests::parses_multiple_screens` in `src/x11/proto/setup.rs`.
 - **P03-AC-4** — Status 0 gives `Refused` with the reason whose length is byte 1, and its message ends with the reason, trailing whitespace trimmed; status 2 gives `Authenticate` with the reason from the header's body length, trailing NULs trimmed. *Verify:* `x11::proto::setup::tests::refused_and_authenticate_carry_reasons` in `src/x11/proto/setup.rs`.
 - **P03-AC-5** — Every truncation of a valid reply, at every length, is an error, including a body shorter than the header's declared length. *Verify:* `x11::proto::setup::tests::every_truncation_is_an_error_not_a_panic` in `src/x11/proto/setup.rs`.
@@ -56,6 +56,8 @@ none: imported
 - **P03-AC-13** — A TrueColor root visual wins over a deeper TrueColor visual of depth ≤ 24. *Verify:* unpinned: in the test the root visual is also the deepest of depth ≤ 24, so ignoring the root fails no test.
 - **P03-AC-14** — `pixel_format` uses the server's image byte order, so a big-endian server gets big-endian pixel data. *Verify:* `x11::connection::tests::present_converts_to_16_bit_and_big_endian_servers` in `src/x11/connection.rs`.
 - **P03-AC-15** — An unknown status byte or image byte order is `SetupError::Malformed`. *Verify:* unpinned: the tests never send either.
+- **P03-AC-16** — `parse_setup_reply` reads each screen's default colormap (screen bytes 4..8) and black pixel (12..16). *Verify:* unpinned: the test checks neither, and its black pixel is 0, so a parse that gives 0 for both fails no test.
+- **P03-AC-17** — Without a TrueColor root visual, `choose_visual` takes the deepest TrueColor visual of depth ≤ 24, depth 24 included. *Verify:* unpinned: each test screen has at most one TrueColor visual of depth ≤ 24, and it is 8 bits deep, so taking the shallowest one, or only depths below 24, fails no test.
 
 ## Risks
 - The client always declares little-endian; a big-endian client is not supported. Pixel data still follows the
@@ -65,4 +67,4 @@ none: imported
 - The test helpers `tests::synth_setup`, `truecolor` and `formats_24` are `pub(crate)` and serve the x11 area's
   fake server (`src/x11/fake.rs`); changing them changes that file's tests too.
 - `src/error.rs` (C02) wraps `SetupError` in `Error::Setup`.
-- Parts of the behaviour are unpinned (P03-AC-13, P03-AC-15).
+- Parts of the behaviour are unpinned (P03-AC-13, P03-AC-15 to P03-AC-17).

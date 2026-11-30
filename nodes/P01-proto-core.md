@@ -31,8 +31,9 @@ is little-endian, because the client always declares `'l'` at connection setup.
 ## Tests
 The unit tests in `src/x11/proto/mod.rs` (`mod tests`, 6 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test
 --all-features --lib -- x11::proto::tests::`) cover `pad`, the request builder, the readers and `XError`. P02's
-`random_bytes_never_panic` also feeds 5000 random 32-byte buffers to `XError::parse`. Every encoder test of P02,
-P03 and P04 goes through `Req`.
+`random_bytes_never_panic` also feeds 5000 random 32-byte buffers to `XError::parse`. Every request encoder of P04
+is built with `Req`, so P04's encoder tests exercise it too; P03's setup request and P04's two 32-byte events
+(`client_message`, `configure_notify`) are built without it.
 
 ## Changes
 none: imported
@@ -42,8 +43,8 @@ none: imported
 - **P01-AC-2** — `Req::new(opcode, data)` starts the request with those two bytes, and `finish` pads it with zeros to a multiple of 4 and writes its length in 4-byte words at bytes 2..4 (one `u8` field gives `[99, 7, 2, 0, 1, 0, 0, 0]`), which `request_len_words` reads back. *Verify:* `x11::proto::tests::req_finish_pads_and_sets_length` in `src/x11/proto/mod.rs`.
 - **P01-AC-3** — A request whose only field is `padded(b"abcde")` is 12 bytes: the header, the five bytes, then three zero bytes. *Verify:* `x11::proto::tests::req_padded_field` in `src/x11/proto/mod.rs`.
 - **P01-AC-4** — A request too long for the 16-bit length field (280,004 bytes) is written with length 0. *Verify:* `x11::proto::tests::oversized_request_gets_zero_length` in `src/x11/proto/mod.rs`.
-- **P01-AC-5** — The `ReadLe` readers are little-endian and bounds-checked: `u16_at` and `u32_at` return `None` when the value does not fit before the end, also at offset `usize::MAX`, and `i16_at` is `u16_at` reinterpreted as signed. *Verify:* `x11::proto::tests::read_le_is_bounds_checked` in `src/x11/proto/mod.rs`.
-- **P01-AC-6** — `XError::parse` decodes a 32-byte packet whose first byte is 0: the code (byte 1), the sequence (bytes 2..4), the bad value (4..8), the minor opcode (8..10) and the major opcode (byte 10); it returns `None` for a 31-byte buffer and for a packet whose first byte is not 0 (a reply). *Verify:* `x11::proto::tests::xerror_parse_and_display` in `src/x11/proto/mod.rs`.
+- **P01-AC-5** — The `ReadLe` readers are little-endian and bounds-checked: `u16_at` and `u32_at` return `None` when the value does not fit before the end, and `u32_at` also at offset `usize::MAX`. *Verify:* `x11::proto::tests::read_le_is_bounds_checked` in `src/x11/proto/mod.rs`.
+- **P01-AC-6** — `XError::parse` decodes a 32-byte packet whose first byte is 0: the code (byte 1), the sequence (bytes 2..4), the bad value (4..8) and the major opcode (byte 10); it returns `None` for a 31-byte buffer and for a packet whose first byte is not 0 (a reply). *Verify:* `x11::proto::tests::xerror_parse_and_display` in `src/x11/proto/mod.rs`.
 - **P01-AC-7** — An `XError`'s `Display` names the error code (`BadMatch` for code 8) and the failed request (`CreateWindow` for major opcode 1). *Verify:* `x11::proto::tests::xerror_parse_and_display` in `src/x11/proto/mod.rs`.
 - **P01-AC-8** — `code_name` gives `BadWindow` for code 3, the error a server sends for a `MapWindow` of a window that does not exist. *Verify:* `async_errors_surface_as_events` in `tests/xvfb.rs`.
 - **P01-AC-9** — `code_name` gives the protocol's name for each other core error code 1 to 17 and `"extension error"` past them. *Verify:* unpinned: only codes 8 and 3 are tested; renaming another code fails no test.
@@ -51,6 +52,9 @@ none: imported
 - **P01-AC-11** — The atoms `ATOM` (4), `CARDINAL` (6), `STRING` (31), `WM_SIZE_HINTS` (41) and `WM_CLASS` (67) have the core protocol's values, so the independent `xprop` reads the properties written with them. *Verify:* `window_properties_reach_the_server` in `tests/xvfb.rs`.
 - **P01-AC-12** — The atoms `WINDOW` (33), `WM_ICON_NAME` (37), `WM_NAME` (39), `WM_NORMAL_HINTS` (40) and `WM_TRANSIENT_FOR` (68) have the core protocol's values. *Verify:* unpinned: their users write and read through the same constant, so a wrong value round-trips.
 - **P01-AC-13** — `padded` pads its own field, so a field that follows a padded one starts on a 4-byte boundary. *Verify:* unpinned: every encoder puts its padded field last, where `finish` pads too, so dropping `padded`'s padding fails no test.
+- **P01-AC-14** — `i16_at` is `u16_at` reinterpreted as signed, so `0xffff` reads as -1. *Verify:* `x11::proto::event::tests::key_press_carries_every_field` in `src/x11/proto/event.rs`.
+- **P01-AC-15** — `u16_at` returns `None` at offset `usize::MAX`. *Verify:* unpinned: only `u32_at` is called at `usize::MAX`, so computing `u16_at`'s end with a plain `+` fails no test.
+- **P01-AC-16** — `XError::parse` reads the minor opcode from bytes 8..10. *Verify:* unpinned: the test's minor opcode is 0 and no test makes an extension request fail, so a parse that always gives 0 fails no test.
 
 ## Risks
 - `XError`'s `Display` calls P04's `request::opcode_name`, while P04 builds on this file's `Req` and `ReadLe`:
@@ -61,4 +65,5 @@ none: imported
   over the server's maximum is refused by `Client::send` (the x11 area), not split here.
 - P01-AC-8 and P01-AC-11 rest on `tests/xvfb.rs` (the x11 area): it needs Xvfb, and P01-AC-11 needs `xprop`,
   which CI installs; without `xprop` the test skips that cross-check, and P01-AC-11 may go unchecked.
-- Half the predefined atoms and most error names are unpinned (P01-AC-9, P01-AC-10, P01-AC-12, P01-AC-13).
+- Half the predefined atoms, most error names, the minor opcode and one reader bound are unpinned (P01-AC-9,
+  P01-AC-10, P01-AC-12, P01-AC-13, P01-AC-15, P01-AC-16).
