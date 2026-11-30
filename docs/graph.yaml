@@ -11,7 +11,6 @@ out_of_scope:
   - {glob: "LICENSE-APACHE", reason: "license text"}
 adoption:
   areas:
-    - {name: x11-proto, globs: ["src/x11/proto/"]}
     - {name: x11, globs: ["src/x11/*.rs", "tests/xvfb.rs", "tests/xauth.rs"]}
     - {name: canvas, globs: ["src/canvas/"]}
     - {name: font, globs: ["src/font/mod.rs", "src/font/terminus.rs", "tools/"]}
@@ -22,3 +21,7 @@ nodes:
   - {id: C01, name: pixel, track: done, status: imported, deps: [], owns: ["src/pixel.rs"]}
   - {id: C02, name: crate-root, track: done, status: imported, deps: [C01], owns: ["src/lib.rs", "src/error.rs"]}
   - {id: C03, name: framebuffer, track: done, status: imported, deps: [C01, C02], owns: ["src/fbdev.rs", "tests/fbdev.rs"]}
+  - {id: P01, name: proto-core, track: done, status: imported, deps: [], owns: ["src/x11/proto/mod.rs"]}
+  - {id: P02, name: proto-events, track: done, status: imported, deps: [P01], owns: ["src/x11/proto/event.rs"]}
+  - {id: P03, name: proto-setup, track: done, status: imported, deps: [C01, P01], owns: ["src/x11/proto/setup.rs"]}
+  - {id: P04, name: proto-requests, track: done, status: imported, deps: [C01, P01, P02], owns: ["src/x11/proto/request.rs"]}
