@@ -22,10 +22,12 @@ image is checked against the file's length, in 64-bit arithmetic, before its can
 image, which a few bytes can make large, is limited to 16 megapixels.
 
 ## Tests
-The unit tests in `src/canvas/bmp.rs` (`mod tests`, 18 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test
---all-features --lib -- canvas::bmp::`), whose files are built field by field by the helper `bmp(...)`. The
-module's doc example (a 1 × 1 24-bit file) runs as the doc test `src/canvas/bmp.rs - canvas::bmp (line 18)`.
-The examples `canvas` and `skin` decode BMP files given on their command line; no test decodes a real skin.
+The unit tests in `src/canvas/bmp.rs` (`mod tests`, 19 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test
+--all-features --lib -- canvas::bmp::`), whose files are built field by field by the helper `bmp(...)`, all but
+the OS/2 core-header file, which is built by hand. The module's doc example (a 1 × 1 24-bit file) runs as the doc
+test `src/canvas/bmp.rs - canvas::bmp (line 18)` (`cargo test --all-features --doc -- canvas::bmp`). The example
+`canvas` decodes a BMP file named on its command line, and `skin` the BMP files of a skin directory named on its;
+no test decodes a real skin.
 
 ## Changes
 none: imported
@@ -36,13 +38,13 @@ none: imported
 - **G02-AC-3** — The last row need not carry its padding; a file one byte short of the last row's pixels is `Truncated`. *Verify:* `canvas::bmp::tests::last_row_padding_may_be_missing` in `src/canvas/bmp.rs`.
 - **G02-AC-4** — A 32-bit image reads B, G, R and ignores the fourth byte. *Verify:* `canvas::bmp::tests::rgb32_ignores_the_fourth_byte` in `src/canvas/bmp.rs`.
 - **G02-AC-5** — A 16-bit image is 5-5-5 with the top bit unused, each 5-bit channel widened by replicating its top bits (`0x7fff` is white, `0x0001` is blue `0x08`). *Verify:* `canvas::bmp::tests::rgb16_is_555_with_bit_replication` in `src/canvas/bmp.rs`.
-- **G02-AC-6** — An 8-bit image indexes a palette of 4-byte `[B, G, R, 0]` entries that starts right after the info header. *Verify:* `canvas::bmp::tests::eight_bit_palette` in `src/canvas/bmp.rs`.
+- **G02-AC-6** — An 8-bit image indexes a palette of 4-byte `[B, G, R, 0]` entries. *Verify:* `canvas::bmp::tests::eight_bit_palette` in `src/canvas/bmp.rs`.
 - **G02-AC-7** — In an uncompressed image, an index past the palette's last entry decodes as black. *Verify:* `canvas::bmp::tests::index_past_the_palette_is_black` in `src/canvas/bmp.rs`.
 - **G02-AC-8** — A "colours used" of 0 means the full `2^bits` palette, and a 4-bit image reads the high nibble first. *Verify:* `canvas::bmp::tests::colors_used_zero_means_full_palette` in `src/canvas/bmp.rs`.
 - **G02-AC-9** — A 1-bit image reads the most significant bit first, its rows crossing byte boundaries. *Verify:* `canvas::bmp::tests::one_bit_rows_cross_byte_boundaries` in `src/canvas/bmp.rs`.
 - **G02-AC-10** — A 124-byte V5 header is read like the 40-byte one. *Verify:* `canvas::bmp::tests::v5_header_is_read_like_v3` in `src/canvas/bmp.rs`.
 - **G02-AC-11** — A 12-byte OS/2 core header reads 16-bit width and height and a palette of 3-byte `[B, G, R]` entries. *Verify:* `canvas::bmp::tests::os2_core_header_with_three_byte_palette` in `src/canvas/bmp.rs`.
-- **G02-AC-12** — An image 0 pixels wide or high decodes to an empty canvas of its dimensions. *Verify:* `canvas::bmp::tests::zero_sized_images_decode_empty` in `src/canvas/bmp.rs`.
+- **G02-AC-12** — An image 0 pixels wide or 0 pixels high decodes, without an error, to a canvas with no pixels. *Verify:* `canvas::bmp::tests::zero_sized_images_decode_empty` in `src/canvas/bmp.rs`.
 - **G02-AC-13** — `decode` reports: data not starting with `BM` as `NotBmp`; `BM` alone as `Truncated`; compression 3 as `Unsupported("bit-field compression")`; compression 4 as `Unsupported("embedded JPEG or PNG")`; 2 bits per pixel as `Unsupported("bit depth")`; a negative width as `Invalid("negative width")`; a height of `i32::MIN` as `Invalid("height out of range")`; an 8-bit image with neither palette nor pixels as `Truncated`; a 20-byte header as `Unsupported("header version")`. A 64-byte OS/2 2.x header reads as a 40-byte one. *Verify:* `canvas::bmp::tests::rejects_what_it_cannot_read` in `src/canvas/bmp.rs`.
 - **G02-AC-14** — RLE8 decodes runs `(count, index)`, literals `(0, n, …)` padded to an even byte count, end of line `(0, 0)` (to the start of the next row up) and deltas `(0, 2, dx, dy)` that skip right; pixels never written stay black. *Verify:* `canvas::bmp::tests::rle8_runs_literals_and_escapes` in `src/canvas/bmp.rs`.
 - **G02-AC-15** — An RLE delta moves down rows; a run longer than the bottom row stops at its right edge; a pixel a delta puts past the right edge of the top row is not drawn. *Verify:* `canvas::bmp::tests::rle_delta_skips_rows_and_runs_stop_at_the_edge` in `src/canvas/bmp.rs`.
@@ -56,9 +58,11 @@ none: imported
 - **G02-AC-23** — The palette is read only up to the pixel data's offset (or the file's end), and a palette image with no room for one entry is `Truncated` even when its pixels are present. *Verify:* unpinned: the tests' palettes end where the pixels start, and the test of a missing palette has no pixels either, so the pixel-size check reports it.
 - **G02-AC-24** — Compression 5 is `Unsupported("embedded JPEG or PNG")`, 6 is `Unsupported("bit-field compression")`, and any value above 6 is `Invalid("unknown compression")`. *Verify:* unpinned: only compressions 0 to 4 are tested.
 - **G02-AC-25** — An RLE4 literal whose bytes are odd in number is padded to an even count. *Verify:* unpinned: the tests' RLE4 literal is 2 bytes long.
-- **G02-AC-26** — A pixel just past the right edge (`x = width`) of a row above the bottom one is dropped, not drawn at the start of the row above it. *Verify:* unpinned: the tests overflow only the bottom row by one, or the top row by more.
+- **G02-AC-26** — A pixel just past the right edge (`x = width`) of a row above the bottom one is dropped, not drawn on another row. *Verify:* unpinned: the tests overflow only the bottom row (by two pixels, where an unchecked index would panic) or the top row (to `x = 6` on a 3-wide row), so an off-by-one edge check that writes through a safe index fails no test.
 - **G02-AC-27** — An uncompressed image allocates nothing before the file is known to hold every pixel it claims. *Verify:* unpinned: no test measures allocation; the oversized-header test fails on an early allocation only when it is too large to request at all.
 - **G02-AC-28** — `BmpError`'s `Display` reads "not a BMP file", "BMP file is truncated", "invalid BMP: <what>" and "unsupported BMP: <what>". *Verify:* unpinned: no test formats an error.
+- **G02-AC-29** — The palette is read from right after the info header (byte 14 + the header's size), whatever the pixel-data offset. *Verify:* unpinned: in every test the palette ends exactly at the pixel-data offset, so reading it backwards from that offset fails no test.
+- **G02-AC-30** — A 0-sized image's canvas keeps the header's other dimension: 0 × 5 is 5 high, 5 × 0 is 5 wide. *Verify:* unpinned: the test checks only the 0 × 5 image's pixels and the 5 × 0 image's height, so returning a 0 × 0 canvas fails no test.
 
 ## Risks
 - Bit-field compression (`BI_BITFIELDS`, `BI_ALPHABITFIELDS`) is refused, so 16-bit 5-6-5 and some 32-bit files

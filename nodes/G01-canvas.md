@@ -25,9 +25,9 @@ The `bmp` feature adds the submodule `canvas::bmp` (G02), declared here. The `fo
 a `Canvas`.
 
 ## Tests
-The unit tests in `src/canvas/mod.rs` (`mod tests`, 21 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test
+The unit tests in `src/canvas/mod.rs` (`mod tests`, 20 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test
 --all-features --lib -- canvas::tests::`). The module's doc example (a two-sprite sheet blitted, then doubled)
-runs as the doc test `src/canvas/mod.rs - canvas (line 11)` (`cargo test --all-features --doc -- canvas`). The
+runs as the doc test `src/canvas/mod.rs - canvas (line 11)` (`cargo test --all-features --doc -- src/canvas/mod.rs`). The
 `font` and `ui` tests draw on canvases, and `tests/xvfb.rs` (X05) presents a drawn canvas to a real server.
 
 ## Changes
@@ -56,7 +56,7 @@ none: imported
 - **G01-AC-20** — The scale mapping does not overflow: for a `u32::MAX`-wide destination at `i32::MIN`, the canvas, 2³¹ pixels into it, shows the second half of the source. *Verify:* `canvas::tests::huge_scaled_destination_is_bounded_by_the_canvas` in `src/canvas/mod.rs`.
 - **G01-AC-21** — `put(x, y, colour)` sets the pixel at `(x, y)` inside the clip. *Verify:* unpinned: the tests only check that `put` leaves the pixels outside the clip alone, so a `put` that draws nothing fails no test.
 - **G01-AC-22** — `get` returns `None` for `y ≥ height`. *Verify:* unpinned: only `x = width` is tested; a `get` without the `y` check fails no test.
-- **G01-AC-23** — `fill_mask` writes the colour with its top byte cleared. *Verify:* unpinned: the tests read the mask's pixels through `get`, which clears the top byte itself.
+- **G01-AC-23** — `fill_mask` writes the colour with its top byte cleared. *Verify:* unpinned: the one test whose colour has a top byte (`0xffab_cdef`) reads the pixels through `get`, which clears that byte itself, so a `fill_mask` that keeps it fails no test.
 - **G01-AC-24** — On a 32-bit target, `Canvas::new` panics ("canvas size overflows usize") when `width × height` does not fit `usize`, like any oversized allocation. *Verify:* unpinned: the tests run on 64-bit hosts, where a `u32` × `u32` count fits.
 
 ## Risks
@@ -67,4 +67,4 @@ none: imported
 - Scaling is nearest-neighbour only, with no filtering; `Blit::Alpha` is straight (not premultiplied) alpha.
 - Every operation is total over any `Rect`, but `Canvas::new` (and `from_frame`, through it) allocates
   `width × height` words with no limit of its own.
-- Part B of issue #1 (SPEC.md's OD2) names a new `canvas::IndexedImage` that would live here.
+- Part B of issue #1 (SPEC.md's OD2) names a new `canvas::IndexedImage` that would be added to the `canvas` module.
