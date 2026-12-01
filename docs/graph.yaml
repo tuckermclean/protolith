@@ -11,7 +11,6 @@ out_of_scope:
   - {glob: "LICENSE-APACHE", reason: "license text"}
 adoption:
   areas:
-    - {name: examples, globs: ["examples/"]}
     - {name: project, globs: [".github/", "Cargo.toml", "README.md", "CHANGELOG.md", "CLAUDE.md", "rustfmt.toml", ".gitignore"]}
 nodes:
   - {id: C01, name: pixel, track: done, status: imported, deps: [], owns: ["src/pixel.rs"]}
@@ -37,3 +36,10 @@ nodes:
   - {id: U05, name: text-field, track: done, status: imported, deps: [C01, G01, F01, U01, U02, X02, X05], owns: ["src/ui/field.rs"]}
   - {id: U06, name: list, track: done, status: imported, deps: [C01, G01, F01, U01, X02, X05], owns: ["src/ui/list.rs"]}
   - {id: U07, name: skins, track: done, status: imported, deps: [C01, G01, U01, U03, U04], owns: ["src/ui/skin.rs"]}
+  - {id: E01, name: hello-example, track: done, status: imported, deps: [C01, C02, X02, X05], owns: ["examples/hello.rs"]}
+  - {id: E02, name: shaped-example, track: done, status: imported, deps: [C01, C02, X02, X03, X05], owns: ["examples/shaped.rs"]}
+  - {id: E03, name: fbdev-example, track: done, status: imported, deps: [C01, C02, C03], owns: ["examples/fbdev.rs"]}
+  - {id: E04, name: canvas-example, track: done, status: imported, deps: [C01, C02, X02, X05, G01, G02], owns: ["examples/canvas.rs"]}
+  - {id: E05, name: text-example, track: done, status: imported, deps: [C01, C02, X02, X05, G01, F01, F02, U01, U02, U05], owns: ["examples/text.rs"]}
+  - {id: E06, name: widgets-example, track: done, status: imported, deps: [C01, C02, X02, X05, G01, F01, F02, U01, U02, U03, U04, U05, U06], owns: ["examples/widgets.rs"]}
+  - {id: E07, name: skin-example, track: done, status: imported, deps: [C01, C02, X02, X05, G01, G02, F01, U01, U03, U04, U07], owns: ["examples/skin.rs"]}

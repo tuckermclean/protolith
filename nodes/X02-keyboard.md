@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | P01, P02 | U03, U04, U05, U06, X05 | S |
+| done | P01, P02 | E01, E02, E04, E05, E06, E07, U03, U04, U05, U06, X05 | S |
 
 **Owns:** `src/x11/keyboard.rs`, the keyboard map: keycode to keysym to `Key`, and the modifier bits.
 

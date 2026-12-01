@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, G01, F01, U01, X02, X05 | none | M |
+| done | C01, G01, F01, U01, X02, X05 | E06 | M |
 
 **Owns:** `src/ui/list.rs`, `List`: scrolling rows of text with one selected (a playlist, a file picker), its input and its default look.
 
