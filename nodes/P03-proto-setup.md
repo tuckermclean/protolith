@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, P01 | none | M |
+| done | C01, P01 | X04, X05 | M |
 
 **Owns:** `src/x11/proto/setup.rs`, connection setup: the request a client opens with, the server's description of
 itself that comes back, the choice of visual and pixel format, and the resource-id allocator.

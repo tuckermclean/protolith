@@ -11,7 +11,6 @@ out_of_scope:
   - {glob: "LICENSE-APACHE", reason: "license text"}
 adoption:
   areas:
-    - {name: x11, globs: ["src/x11/*.rs", "tests/xvfb.rs", "tests/xauth.rs"]}
     - {name: canvas, globs: ["src/canvas/"]}
     - {name: font, globs: ["src/font/mod.rs", "src/font/terminus.rs", "tools/"]}
     - {name: ui, globs: ["src/ui/"]}
@@ -25,3 +24,8 @@ nodes:
   - {id: P02, name: proto-events, track: done, status: imported, deps: [P01], owns: ["src/x11/proto/event.rs"]}
   - {id: P03, name: proto-setup, track: done, status: imported, deps: [C01, P01], owns: ["src/x11/proto/setup.rs"]}
   - {id: P04, name: proto-requests, track: done, status: imported, deps: [C01, P01, P02], owns: ["src/x11/proto/request.rs"]}
+  - {id: X01, name: display, track: done, status: imported, deps: [], owns: ["src/x11/display.rs"]}
+  - {id: X02, name: keyboard, track: done, status: imported, deps: [P01, P02], owns: ["src/x11/keyboard.rs"]}
+  - {id: X03, name: shape-mask, track: done, status: imported, deps: [C01], owns: ["src/x11/shape.rs"]}
+  - {id: X04, name: client, track: done, status: imported, deps: [C02, P01, P02, P03, P04, X01], owns: ["src/x11/client.rs", "src/x11/fake.rs"]}
+  - {id: X05, name: connection, track: done, status: imported, deps: [C01, C02, P01, P02, P03, P04, X01, X02, X03, X04], owns: ["src/x11/connection.rs", "src/x11/mod.rs", "tests/xvfb.rs", "tests/xauth.rs"]}

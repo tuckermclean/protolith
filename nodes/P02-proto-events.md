@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | P01 | P04 | M |
+| done | P01 | P04, X02, X04, X05 | M |
 
 **Owns:** `src/x11/proto/event.rs`, the decoding of the server's 32-byte events and of the length of every packet
 the server sends.

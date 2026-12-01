@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01 | C03 | S |
+| done | C01 | C03, X04, X05 | S |
 
 **Owns:** `src/lib.rs`, the crate root, and `src/error.rs`, the crate's error type.
 
