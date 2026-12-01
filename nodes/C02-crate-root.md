@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01 | C03 | S |
+| done | C01 | C03, X04, X05 | S |
 
 **Owns:** `src/lib.rs`, the crate root, and `src/error.rs`, the crate's error type.
 
@@ -46,8 +46,8 @@ none: imported
 
 ## Risks
 - `src/lib.rs` and `src/error.rs` name x11 types (`x11::Connection`, `x11::WindowId`, `DisplayError`,
-  `SetupError`, `XError`), which belong to the x11 areas, not yet mapped; a node of those areas that renames them
-  changes these files too.
+  `SetupError`, `XError`), which belong to X05, X01, P03 and P01; a node of those that renames them changes these
+  files too.
 - Most of what these two files promise is unpinned (C02-AC-3 to C02-AC-9): it is kept by the compiler, by CI's
   non-gate checks, or by nothing.
 - `Error` is `#[non_exhaustive]`, so adding a variant is not a breaking change; removing or renaming one is.

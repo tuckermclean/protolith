@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, P01, P02 | none | L |
+| done | C01, P01, P02 | X04, X05 | L |
 
 **Owns:** `src/x11/proto/request.rs`, the encoders of every request the crate sends (core, SHAPE and XKEYBOARD)
 and the decoders of their replies.
@@ -44,7 +44,7 @@ The unit tests in `src/x11/proto/request.rs` (`mod tests`, 24 tests: `PROTOLITH_
 --all-features --lib -- x11::proto::request::`) compare encoders with the protocol's byte layouts, check the
 length field of each encoder they test (`check_len`, or the exact bytes), and decode hand-built replies, short ones
 included. `delete_property`, `translate_coordinates` and `create_colormap` have no unit test (P04-AC-25,
-P04-AC-26, P04-AC-29). `tests/xvfb.rs` (the x11 area)
+P04-AC-26, P04-AC-29). `tests/xvfb.rs` (X05)
 sends most of these requests to a real Xvfb through `Connection` and `Client`, and checks some results with the
 independent `xprop` (CI installs it; locally the cross-check is skipped without it).
 
@@ -99,9 +99,9 @@ none: imported
 - `poly_fill_rectangle` and `shape::rectangles` each clamp rectangles to 16 bits with their own copy of the code;
   only the second is tested (P04-AC-30).
 - The SHAPE and XKB encoders take the extension's major opcode from the caller (`parse_query_extension`'s answer,
-  in the x11 area); nothing here checks it.
+  in X05); nothing here checks it.
 - P01's `XError` display calls `opcode_name`, and P02's tests call `client_message` and `configure_notify`: a
   change to those reaches P01-AC-7, P02-AC-6 and P02-AC-7.
-- P04-AC-25 to P04-AC-28 rest on `tests/xvfb.rs` (the x11 area), which needs Xvfb; the gate sets
+- P04-AC-25 to P04-AC-28 rest on `tests/xvfb.rs` (X05), which needs Xvfb; the gate sets
   `PROTOLITH_REQUIRE_XVFB=1` so that a missing Xvfb fails instead of skipping.
 - Parts of the encoding are unpinned (P04-AC-29 to P04-AC-38).

@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | P02, P03, P04 | S |
+| done | none | P02, P03, P04, X02, X04, X05 | S |
 
 **Owns:** `src/x11/proto/mod.rs`, the root of the pure X11 protocol layer: its id types, predefined atoms, the
 bounds-checked readers, the request builder and the X protocol error.
@@ -62,8 +62,8 @@ none: imported
   P01-AC-7.
 - `src/error.rs` (C02) wraps `XError` in `Error::X`; renaming it or its fields changes C02's file too.
 - The 16-bit length field is the only length the layer writes: there is no BIG-REQUESTS support, so a request
-  over the server's maximum is refused by `Client::send` (the x11 area), not split here.
-- P01-AC-8 and P01-AC-11 rest on `tests/xvfb.rs` (the x11 area): it needs Xvfb, and P01-AC-11 needs `xprop`,
+  over the server's maximum is refused by `Client::send` (X04), not split here.
+- P01-AC-8 and P01-AC-11 rest on `tests/xvfb.rs` (X05): it needs Xvfb, and P01-AC-11 needs `xprop`,
   which CI installs; without `xprop` the test skips that cross-check, and P01-AC-11 may go unchecked.
 - Half the predefined atoms, most error names, the minor opcode and one reader bound are unpinned (P01-AC-9,
   P01-AC-10, P01-AC-12, P01-AC-13, P01-AC-15, P01-AC-16).
