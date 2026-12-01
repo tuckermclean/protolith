@@ -163,8 +163,9 @@ none: imported
   `caps_lock_and_server_autorepeat` (X05-AC-67) when the server does not autorepeat XTEST keys; neither skipped here.
 - A lost wake would hang `waker_interrupts_a_blocking_wait_from_another_thread`; its watchdog exits the test
   process (code 101) after 10 seconds instead.
-- `tests/xvfb.rs` also holds two tests of the `ui`, `canvas` and `font` features (areas mapped after this one),
-  which other nodes' criteria cite (X02-AC-13); changing them changes this node's file.
+- `tests/xvfb.rs` imports `canvas` (G01) and `ui` and `font` (whose nodes come later) for its two tests of those
+  features only; under the owner's rule (a node takes deps only from its code's `use` lines) these test-only
+  imports are not deps. Other nodes' criteria cite those tests (X02-AC-13); changing them changes this node's file.
 - Other nodes' criteria cite tests of `tests/xvfb.rs` and `tests/xauth.rs` (P01, P04, X01, X02, X04) and of
   `src/x11/connection.rs` (P02-AC-15, P03-AC-14, X04-AC-34); renaming or weakening one of those tests changes
   their evidence.
