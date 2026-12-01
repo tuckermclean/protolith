@@ -54,15 +54,16 @@ none: imported
 - **X01-AC-12** — An entry of family `WILD` matches any address and one with an empty display number matches any display, while a `WILD` entry for another display number does not match. *Verify:* `x11::display::tests::wildcard_and_empty_number_entries` in `src/x11/display.rs`.
 - **X01-AC-13** — When several entries match, the first in file order wins, even a `WILD` one before an exact one. *Verify:* `x11::display::tests::file_order_wins_like_libxau` in `src/x11/display.rs`.
 - **X01-AC-14** — An entry for another protocol (`XDM-AUTHORIZATION-1`) is skipped for a later `MIT-MAGIC-COOKIE-1` one. *Verify:* `x11::display::tests::unsupported_protocols_are_skipped` in `src/x11/display.rs`.
-- **X01-AC-15** — The `Debug` output of an `AuthEntry` and of an `Auth` holds no cookie byte, only `<16 bytes>`. *Verify:* `x11::display::tests::debug_never_prints_the_cookie` in `src/x11/display.rs`.
+- **X01-AC-15** — The `Debug` output of an `AuthEntry` and of an `Auth` holds no byte of the cookie. *Verify:* `x11::display::tests::debug_never_prints_the_cookie` in `src/x11/display.rs`.
 - **X01-AC-16** — Through `$XAUTHORITY`, `Auth::load` finds the cookie filed as `LOCAL` under this host's name and the display's number, skipping an entry for the next display, and a `Connection` opened with no explicit credentials authenticates with it to an Xvfb that requires it. *Verify:* `cookie_is_found_through_xauthority` in `tests/xauth.rs`.
 - **X01-AC-17** — `parse_xauthority` reads the family big-endian (`LOCAL`, 256, as the bytes `1, 0`). *Verify:* `cookie_is_found_through_xauthority` in `tests/xauth.rs`.
 - **X01-AC-18** — `encode_xauthority` writes each field's length big-endian, so an X server reads the file: Xvfb given it accepts the right cookie. *Verify:* `magic_cookie_authentication` in `tests/xvfb.rs`.
-- **X01-AC-19** — A TCP display is local (filed as `LOCAL`) when its host is `localhost`, when it is this host's own name, or when a resolved address is a loopback address, each on its own. *Verify:* unpinned: the only local TCP display tested is `localhost` resolved to `127.0.0.1`, so dropping the name check or the loopback check fails no test, and nothing tests this host's own name.
-- **X01-AC-20** — `encode_xauthority` writes the family big-endian. *Verify:* unpinned: the only family written to a server's file is `WILD` (0xffff), the same bytes in either order.
+- **X01-AC-19** — A TCP display is local (filed as `LOCAL`) when its host is `localhost` or this host's own name, each on its own. *Verify:* unpinned: the only `localhost` display tested also resolves to `127.0.0.1`, a loopback address (X01-AC-11 pins the loopback rule), so dropping the `localhost` check fails no test, and nothing tests this host's own name.
+- **X01-AC-20** — `encode_xauthority` writes the family big-endian. *Verify:* `x11::display::tests::xauthority_round_trips` in `src/x11/display.rs`.
 - **X01-AC-21** — `DisplayName::from_env` gives `:0` when `$DISPLAY` is unset; `Auth::load` reads `$HOME/.Xauthority` when `$XAUTHORITY` is unset, and gives no credentials when there is no file or no matching entry. *Verify:* unpinned: no test unsets these variables or loads a missing file.
 - **X01-AC-22** — `hostname` reads `/proc/sys/kernel/hostname`, else `/etc/hostname`, trimmed. *Verify:* unpinned: `tests/xauth.rs` files its entries with `hostname()` too, so any name it returns passes.
 - **X01-AC-23** — `encode_xauthority` cuts a field longer than 65535 bytes to 65535. *Verify:* unpinned: no test writes such a field.
+- **X01-AC-24** — The `Debug` output of an `AuthEntry` and of an `Auth` each shows the cookie's length as `<N bytes>`. *Verify:* unpinned: the test looks for `<16 bytes>` in the two outputs joined, so either one alone printing something else fails no test.
 
 ## Risks
 - Only `MIT-MAGIC-COOKIE-1` is spoken; a display that needs `XDM-AUTHORIZATION-1` or another scheme connects with
@@ -72,4 +73,5 @@ none: imported
 - X01-AC-16 to X01-AC-18 rest on Xvfb (`tests/xauth.rs` and `tests/xvfb.rs`, both X05's); the gate sets
   `PROTOLITH_REQUIRE_XVFB=1` so that a missing Xvfb fails instead of skipping. `tests/xauth.rs` sets
   `$XAUTHORITY`, which is process-wide, so it is a test binary of its own.
-- Parts of the matching rules are unpinned (X01-AC-19 to X01-AC-23).
+- Parts of the matching rules, the fallbacks and the `Debug` output are unpinned (X01-AC-19, X01-AC-21 to
+  X01-AC-24).

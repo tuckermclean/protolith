@@ -37,7 +37,7 @@ none: imported
 - **X02-AC-1** — Shift selects a key's second keysym: `a`/`A`, `1`/`!`. *Verify:* `x11::keyboard::tests::shift_selects_the_second_column` in `src/x11/keyboard.rs`.
 - **X02-AC-2** — Lock means what is bound to it: with `Shift_Lock` it shifts digits too (`!`) and letters (`A`) and is not reported as Caps Lock; bound to nothing it is ignored (`a`) and not reported; with `Caps_Lock` it is reported as `caps_lock`. *Verify:* `x11::keyboard::tests::lock_meaning_follows_its_binding` in `src/x11/keyboard.rs`.
 - **X02-AC-3** — Caps Lock uppercases letters (`A`) but not digits (`1`), and Shift with Caps Lock on a letter still gives the capital (`A`). *Verify:* `x11::keyboard::tests::caps_lock_uppercases_letters_only` in `src/x11/keyboard.rs`.
-- **X02-AC-4** — A key with one keysym that is a letter gives its lower case, and its upper case with Shift (`b`/`B`, `é`/`É`, the Unicode keysym `ж`/`Ж`); a caseless one (Return) gives itself with Shift. *Verify:* `x11::keyboard::tests::lone_letters_get_both_cases` in `src/x11/keyboard.rs`.
+- **X02-AC-4** — A key with one keysym that is a letter gives its lower case without Shift (`b`) and its upper case with Shift (`B`, `É`, the Unicode keysym's `Ж`); a caseless one (Return) gives itself with Shift. *Verify:* `x11::keyboard::tests::lone_letters_get_both_cases` in `src/x11/keyboard.rs`.
 - **X02-AC-5** — `num_lock_mask` is the modifier bit `Num_Lock` is bound to (Mod2); with that bit set a keypad key gives its second keysym (`KP_7`, so `7`), Shift inverts that (`KP_Home`, so `Key::Home`), and `modifiers` reports `num_lock`. *Verify:* `x11::keyboard::tests::num_lock_selects_keypad_digits` in `src/x11/keyboard.rs`.
 - **X02-AC-6** — `modifiers` reports Shift, Control, Alt (the bit `Alt_L`/`Meta_L` is bound to), Super (the bit `Super_L` is bound to) and Caps Lock; with Alt bound to Mod3, Mod3 is Alt and Mod1 is not; with no key bound to Num Lock, `num_lock_mask` is 0 and Mod2 is not Num Lock. *Verify:* `x11::keyboard::tests::modifiers_follow_the_modifier_map` in `src/x11/keyboard.rs`.
 - **X02-AC-7** — A keycode below the map's first keycode or past its last, and any key of an empty `Keymap`, gives `NoSymbol` (0), so `Key::Unknown(0)`. *Verify:* `x11::keyboard::tests::out_of_range_keycodes_are_no_symbol` in `src/x11/keyboard.rs`.
@@ -51,6 +51,7 @@ none: imported
 - **X02-AC-15** — `keysym_to_char` gives the keypad's `*`, `,`, `-` and `.`. *Verify:* unpinned: only `+` and `/` of the keypad's operators are tested, so reordering the others fails no test.
 - **X02-AC-16** — `keysym_to_key` maps BackSpace, Tab, Escape, Delete, Insert, Home, End, Page Up and Page Down, Right, Up and Down (and their keypad twins other than `KP_Home`), Control, Alt and Meta, Super, Caps Lock, Num Lock, Scroll Lock, Pause, Print and Menu to their `Key`. *Verify:* unpinned: no test maps them (the text field's Backspace use passes with `Key::Delete` too).
 - **X02-AC-17** — With no key bound to Alt or Super, Alt falls back to Mod1 and Super to Mod4. *Verify:* unpinned: no test reads Alt or Super from a map that binds neither.
+- **X02-AC-18** — A lone `é` (0xe9) or Unicode `ж` gives its lower case without Shift. *Verify:* unpinned: the test looks both up only with Shift, so a Latin-1 case pair for 0xe0 to 0xfe that gives the capital for both cases fails no test.
 
 ## Risks
 - Only group 1 is read: layouts that need `Mode_switch`, ISO level 3 or input methods arrive as `Key::Unknown` or
@@ -58,4 +59,4 @@ none: imported
 - `keycode_for` serves tests that synthesize input; it returns the first keycode that matches.
 - X02-AC-12 to X02-AC-14 rest on `tests/xvfb.rs` (X05), which needs Xvfb; X02-AC-13's test needs the `ui`
   feature, which the gate's `--all-features` turns on.
-- Parts of the mapping are unpinned (X02-AC-15 to X02-AC-17).
+- Parts of the mapping are unpinned (X02-AC-15 to X02-AC-18).

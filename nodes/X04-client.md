@@ -35,8 +35,9 @@ and X05's `Connection`.
   `poll(2)`.
 
 `src/x11/fake.rs` (`#[cfg(test)]`) is a scripted X server on a `UnixStream::pair()` thread: it records every
-request, answers the reply-bearing requests the crate uses with plausible replies (atoms from 100, properties
-kept per window, a small keymap with Num Lock on Mod2, SHAPE at major opcode 129), refuses a connection or fails
+request, answers the reply-bearing requests the unit tests send with plausible replies (atoms from 100,
+properties kept per window, a small keymap with Num Lock on Mod2, SHAPE at major opcode 129; it does not answer
+`GetImage`, which `read_pixels` sends, and reports no XKB), refuses a connection or fails
 chosen opcodes with `BadMatch` on demand, answers a `PutImage` whose data disagrees with its geometry with
 `BadLength`, and lets a test push raw bytes. It uses P03's `setup::tests` helpers to build its setup reply.
 
@@ -52,7 +53,7 @@ none: imported
 - **X04-AC-1** — Connection setup over a socket gives the server's setup: screen 0 with root depth 24 and the vendor `protolith test`. *Verify:* `x11::client::tests::handshake_parses_setup` in `src/x11/client.rs`.
 - **X04-AC-2** — The setup request carries the credentials: the name `MIT-MAGIC-COOKIE-1` and the cookie's bytes. *Verify:* `x11::client::tests::handshake_sends_credentials` in `src/x11/client.rs`.
 - **X04-AC-3** — A server that refuses the connection gives `Error::Setup` holding its reason. *Verify:* `x11::client::tests::refused_setup_is_a_setup_error` in `src/x11/client.rs`.
-- **X04-AC-4** — Events that arrive ahead of a reply stay queued, in order, after the reply is collected. *Verify:* `x11::client::tests::events_queued_before_a_reply_are_kept_in_order` in `src/x11/client.rs`.
+- **X04-AC-4** — Events that arrive ahead of a reply stay queued after the reply is collected. *Verify:* `x11::client::tests::events_queued_before_a_reply_are_kept_in_order` in `src/x11/client.rs`.
 - **X04-AC-5** — An error in place of a reply goes to the request's waiter as `Error::X` with the request's opcode and sequence number, and is not also queued as a message. *Verify:* `x11::client::tests::error_for_a_reply_request_goes_to_its_waiter` in `src/x11/client.rs`.
 - **X04-AC-6** — An error for a request without a reply is queued; `check_since` returns it (opcode and sequence 2 of 3) and removes it, so a second `check_since` succeeds. *Verify:* `x11::client::tests::error_for_a_void_request_is_queued_and_found_by_check` in `src/x11/client.rs`.
 - **X04-AC-7** — `check_since` ignores an error of an earlier request and leaves it queued. *Verify:* `x11::client::tests::check_since_ignores_older_errors` in `src/x11/client.rs`.
@@ -80,8 +81,9 @@ none: imported
 - **X04-AC-29** — A reply is matched to its request by its sequence number, not by the order replies arrive. *Verify:* unpinned: a server answers in order, so matching replies in arrival order fails no test.
 - **X04-AC-30** — In `/etc/hosts`, text after `#` is ignored. *Verify:* unpinned: the test's comments sit where an unparsed word changes nothing.
 - **X04-AC-31** — The display's screen (`:0.1` is screen 1) is used, and a screen the server lacks is `Error::InvalidArgument`; a server with no screens is `Error::Protocol`. *Verify:* unpinned: every test uses screen 0.
-- **X04-AC-32** — Dropping a client waits at most one second for its last round trip; a reply nobody waits for is dropped; the body of a `GenericEvent` is skipped. *Verify:* unpinned: no test has a slow server, a stray reply or a generic event.
+- **X04-AC-32** — Dropping a client waits at most one second for its last round trip; a reply nobody waits for is dropped; the body of a `GenericEvent` is skipped. *Verify:* unpinned: no test has a slow server, and none checks what happens to a stray reply or a generic event.
 - **X04-AC-33** — With `x11-dns` a name `resolve_locally` lacks is looked up in DNS; without it, connecting to one is an `Io` error (`NotFound`) naming the feature. *Verify:* unpinned: no test connects to such a name.
+- **X04-AC-34** — Events are queued in the order they arrive. *Verify:* `x11::connection::tests::autorepeat_pairs_become_one_repeat_press` in `src/x11/connection.rs`.
 
 ## Risks
 - Breaking the automatic round trip makes `sequence_numbers_survive_16_bit_wraparound` hang (its `wait_reply`
@@ -91,4 +93,6 @@ none: imported
   need, so a test of a new reply-bearing request extends it. AGENTS.md treats it as a test path.
 - The Xvfb criteria (X04-AC-21 to X04-AC-25) rest on `tests/xvfb.rs` (X05); the gate sets
   `PROTOLITH_REQUIRE_XVFB=1` so that a missing Xvfb fails instead of skipping.
+- The order of queued events (X04-AC-34) rests on a unit test of X05's `src/x11/connection.rs`: the test of
+  X04-AC-4 queues two identical events.
 - Parts of the client are unpinned (X04-AC-26 to X04-AC-33).

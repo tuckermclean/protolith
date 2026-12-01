@@ -31,9 +31,9 @@ readers, so every decoder is total.
 
 ## Tests
 The unit tests in `src/x11/proto/event.rs` (`mod tests`, 11 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test
---all-features --lib -- x11::proto::event::`) build events byte by byte with the helper `tests::synth`, which the
-x11 area's `src/x11/connection.rs` tests use too. Two of them decode what P04's encoders build
-(`request::configure_notify`, `request::client_message`). `tests/xvfb.rs` (the x11 area) decodes real events from
+--all-features --lib -- x11::proto::event::`) build events byte by byte with the helper `tests::synth`, which
+X05's `src/x11/connection.rs` tests use too. Two of them decode what P04's encoders build
+(`request::configure_notify`, `request::client_message`). `tests/xvfb.rs` (X05) decodes real events from
 Xvfb through `Connection` and `Client`.
 
 ## Changes
@@ -62,9 +62,9 @@ none: imported
   `GenericEvent` bodies (`packet_len` measures them) are never decoded.
 - The decoders read little-endian only: a server is always asked for `'l'` at setup (P03), so a big-endian wire
   is never seen.
-- The test helper `tests::synth` is `pub(crate)` and shared with the x11 area's tests; changing its signature
+- The test helper `tests::synth` is `pub(crate)` and shared with X05's tests; changing its signature
   changes `src/x11/connection.rs` too.
 - Two tests rely on P04's encoders (`client_message`, `configure_notify`), while P04 uses this file's `EVENT_LEN`
   and `code`; the graph records only P04 → P02.
-- Some decoding is unpinned (P02-AC-12 to P02-AC-14, P02-AC-16), and `FocusOut`'s mode rests on a test of the x11
-  area (P02-AC-15).
+- Some decoding is unpinned (P02-AC-12 to P02-AC-14, P02-AC-16), and `FocusOut`'s mode rests on a test of X05
+  (P02-AC-15).

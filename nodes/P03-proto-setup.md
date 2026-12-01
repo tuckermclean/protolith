@@ -34,8 +34,8 @@ into what the rest of the crate draws with.
 ## Tests
 The unit tests in `src/x11/proto/setup.rs` (`mod tests`, 12 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test
 --all-features --lib -- x11::proto::setup::`) build setup replies with the helper `tests::synth_setup` (with
-`truecolor` and `formats_24`), which the x11 area's fake server (`src/x11/fake.rs`) uses too. `tests/xvfb.rs`
-(the x11 area) connects to real Xvfb servers at depths 24, 16 and 8 through `Connection`.
+`truecolor` and `formats_24`), which X04's fake server (`src/x11/fake.rs`) uses too. `tests/xvfb.rs`
+(X05) connects to real Xvfb servers at depths 24, 16 and 8 through `Connection`.
 
 ## Changes
 none: imported
@@ -61,10 +61,10 @@ none: imported
 
 ## Risks
 - The client always declares little-endian; a big-endian client is not supported. Pixel data still follows the
-  server's image byte order (P03-AC-14), which only the x11 area's fake server tests, since Xvfb is little-endian.
+  server's image byte order (P03-AC-14), which only X04's fake server tests, since Xvfb is little-endian.
 - `IdAllocator` hands out at most `2^(mask bits)` ids and reuses a released id at once; that a server has freed
-  the resource before its id is reused is the caller's job (the x11 area).
-- The test helpers `tests::synth_setup`, `truecolor` and `formats_24` are `pub(crate)` and serve the x11 area's
+  the resource before its id is reused is the caller's job (X05).
+- The test helpers `tests::synth_setup`, `truecolor` and `formats_24` are `pub(crate)` and serve X04's
   fake server (`src/x11/fake.rs`); changing them changes that file's tests too.
 - `src/error.rs` (C02) wraps `SetupError` in `Error::Setup`.
 - Parts of the behaviour are unpinned (P03-AC-13, P03-AC-15 to P03-AC-17).
