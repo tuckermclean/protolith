@@ -23,9 +23,9 @@ titled `protolith: skin`, not resizable. Nothing plays: a clock runs while "play
   seek bar (0 to 210 seconds, step 5) over one frame of posbar, with its own thumbs.
 - A clock (minutes and seconds) drawn with a F01 `SheetFont` cut from numbers (9 × 13 cells) and a status line
   drawn with one cut from text (5 × 6 cells, `' '` as the fallback), clipped to its window (`set_clip`).
-- Play starts the clock, one second a second (it stops at 210), and the seek bar follows it unless dragged; releasing a drag of
-  the seek bar, or moving it with the wheel or a key, sets the clock;
-  pause toggles; stop and previous/next (the track number, never below 1) reset it; the status line says
+- Play starts the clock, one second a second (it stops at 210), and the seek bar follows it unless dragged;
+  releasing a drag of the seek bar, or moving it with the wheel or a key, sets the clock; pause toggles; stop and
+  previous/next (the track number, never below 1) reset it; the status line says
   `TRACK nn PLAYING`/`PAUSED`/`STOPPED`, `EJECT`, `REPEAT ON`/`OFF`, `SHUFFLE ON`/`OFF`, `VOLUME n`,
   `BALANCE CENTER` or `BALANCE n LEFT`/`RIGHT` (n up to 100), or `SEEK TO n`.
 - `d` toggles double size (the face nearest-neighbour scaled, pointer positions divided by the scale); Escape or
@@ -43,8 +43,7 @@ none: imported
 ## Gate
 - **E07-AC-1** — `examples/skin.rs` compiles against the crate's public API with all features on. *Verify:* the gate's build of the example `skin` in `examples/skin.rs` (`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features --example skin` builds it alone).
 - **E07-AC-2** — With no argument the face wears the built-in skin drawn in code; with a directory it wears the eight classic bitmaps found there in any case, and a missing or undecodable one ends the program with an error naming it. *Verify:* unpinned: no test runs the example.
-- **E07-AC-3** — Buttons, toggles and sliders draw their sprites for their state; the clock runs while playing and the seek bar follows it unless dragged; releasing a drag of
-  the seek bar, or moving it with the wheel or a key, sets the clock; the status line reports each action. *Verify:* unpinned: no test runs the example.
+- **E07-AC-3** — Buttons, toggles and sliders draw their sprites for their state; the clock runs while playing and the seek bar follows it unless dragged; releasing a drag of the seek bar, or moving it with the wheel or a key, sets the clock; the status line reports each action. *Verify:* unpinned: no test runs the example.
 - **E07-AC-4** — `d` toggles between 1× and 2× size, input still hitting the widgets where they are drawn; Escape or the close button end the program. *Verify:* unpinned: no test runs the example.
 
 ## Risks
