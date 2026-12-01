@@ -14,7 +14,8 @@ License 1.1, `third_party/terminus-font/`), drawn in any colour:
   `REGULAR_20`/`BOLD_20` (10 × 20, ascent 16), `REGULAR_24`/`BOLD_24` (12 × 24, ascent 19) and
   `REGULAR_32`/`BOLD_32` (16 × 32, ascent 26), each a constant that exists only with its own feature
   (`font-terminus-16`, `font-terminus-16-bold`, ...), so a program carries only the bitmaps it names. There is no
-  12 px bold: upstream's is a copy of the regular one.
+  12 px bold: upstream's `ter-u12b.bdf` has the same bitmaps as `ter-u12n.bdf` for all 191 glyphs of the subset
+  (the two differ only in six block elements, U+2581 to U+258E).
 - Each constant embeds one generated table `src/font/terminus/ter-u<size><n|b>.bin` (out of scope as generated):
   191 glyphs, printable ASCII `0x20..=0x7E` then Latin-1 `0xA0..=0xFF`, each `height` rows of `ceil(width / 8)`
   bytes, most significant bit leftmost, which is the layout G01's `Canvas::fill_mask` draws.
@@ -25,15 +26,15 @@ License 1.1, `third_party/terminus-font/`), drawn in any colour:
 `tools/gen-terminus.py <extracted terminus-font-4.49.1 dir>` writes the nine tables from the upstream BDF files
 (whose tarball URL and SHA-256 its docstring gives, to be checked by hand before regenerating; the BDF sources are
 not committed). It fails loudly when a glyph is not a full monospaced cell, a bitmap is malformed, a glyph of the
-subset is missing, or a size's width, height and ascent differ from the ones `src/font/terminus.rs` hard-codes
-(its `EXPECTED` table).
+subset is missing, a font's ascent and descent do not add up to its height, or a size's width, height and ascent
+differ from the ones `src/font/terminus.rs` hard-codes (its `EXPECTED` table).
 
 ## Tests
 The unit tests in `src/font/terminus.rs` (`mod tests`, 4 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test
 --all-features --lib -- font::terminus::`), each run over every table compiled in (all nine under the gate's
-`--all-features`); `glyphs_match_upstream_bdf` compares one glyph per table with `BITMAP` lines copied from the
-upstream 4.49.1 BDF files. No test runs `tools/gen-terminus.py`. `examples/text` draws the 12, 16, bold 16 and
-bold 32 px fonts.
+`--all-features`); `glyphs_match_upstream_bdf` compares one glyph per table (two, `A` and `é`, at regular 16)
+with `BITMAP` lines copied from the upstream 4.49.1 BDF files. No test runs `tools/gen-terminus.py`.
+`examples/text` draws the 12, 16, bold 16 and bold 32 px fonts.
 
 ## Changes
 none: imported
@@ -45,13 +46,16 @@ none: imported
 - **F02-AC-4** — Drawing `"Hi!"` returns the start plus three cell widths, `width` agrees, and glyphs are drawn in the given colour only; drawing glyphs and hollow boxes at `i32::MIN`, `i32::MAX` and partly off the canvas does not panic. *Verify:* `font::terminus::tests::draws_a_line_and_clips_at_any_position` in `src/font/terminus.rs`.
 - **F02-AC-5** — `ascent()` is 10, 12, 16, 19 and 26 for the 12, 16, 20, 24 and 32 px sizes. *Verify:* unpinned: the tests check only that the ascent is less than the height.
 - **F02-AC-6** — Each constant exists only with its own `font-terminus-*` feature. *Verify:* unpinned: the gate builds with all features; CI builds `--features font-terminus-16` alone, but no test checks what is left out.
-- **F02-AC-7** — `tools/gen-terminus.py` writes the nine tables byte for byte from the upstream 4.49.1 BDF files, and refuses a glyph that is not a full cell, a malformed bitmap, a missing glyph or metrics that differ from `EXPECTED`. *Verify:* unpinned: no test runs the tool, and the BDF sources are not tracked; the tests check one glyph per table against upstream.
+- **F02-AC-7** — `tools/gen-terminus.py` writes the nine tables byte for byte from the upstream 4.49.1 BDF files, and refuses a glyph that is not a full cell, a malformed bitmap, a missing glyph, a font whose ascent and descent do not add up to its height, or metrics that differ from `EXPECTED`. *Verify:* unpinned: no test runs the tool, and the BDF sources are not tracked; the tests check one glyph per table (two at regular 16) against upstream.
+- **F02-AC-8** — The hollow box is drawn in the given `color`. *Verify:* unpinned: the box test draws in white and checks only which pixels are set, and the clipping test asserts nothing after drawing `'日'`, so a box drawn in any fixed non-zero colour fails no test.
 
 ## Risks
 - The tables' metrics are written twice: in the `Terminus` constants and in the tool's `EXPECTED`; the tool checks
   its own copy only, so the two must be changed together.
 - The hollow box computes `width - 2` and `height - 2` unchecked; every constant is at least 6 × 12, and the fields
   are private, so no `Terminus` with a smaller cell can be built.
-- Only one glyph per table is checked against upstream; a regenerated table is trusted to the tool's checks and to
-  the hand-checked SHA-256 of the upstream tarball.
-- SPEC.md says the tables are byte-identical to Stele's; no tracked test compares them.
+- Only one glyph per table (two at regular 16) is checked against upstream; a regenerated table is trusted to the
+  tool's checks and to the hand-checked SHA-256 of the upstream tarball.
+- SPEC.md says the tables are byte-identical to Stele's. Their bytes differ: Stele stores each row bit-reversed
+  (least significant bit leftmost) in Rust constants, so only the glyphs' pixels can match, and no tracked test
+  compares them.
