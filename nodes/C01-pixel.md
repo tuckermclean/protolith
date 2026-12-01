@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | C02, C03, F01, F02, G01, P03, P04, X03, X05 | M |
+| done | none | C02, C03, F01, F02, G01, P03, P04, U01, U03, U04, U05, U06, U07, X03, X05 | M |
 
 **Owns:** `src/pixel.rs`, the frames, rectangles and pixel-format conversion that both presenters share.
 

@@ -11,7 +11,6 @@ out_of_scope:
   - {glob: "LICENSE-APACHE", reason: "license text"}
 adoption:
   areas:
-    - {name: ui, globs: ["src/ui/"]}
     - {name: examples, globs: ["examples/"]}
     - {name: project, globs: [".github/", "Cargo.toml", "README.md", "CHANGELOG.md", "CLAUDE.md", "rustfmt.toml", ".gitignore"]}
 nodes:
@@ -31,3 +30,10 @@ nodes:
   - {id: G02, name: bmp-decoder, track: done, status: imported, deps: [G01], owns: ["src/canvas/bmp.rs"]}
   - {id: F01, name: font, track: done, status: imported, deps: [C01, G01], owns: ["src/font/mod.rs"]}
   - {id: F02, name: terminus, track: done, status: imported, deps: [C01, G01, F01], owns: ["src/font/terminus.rs", "tools/gen-terminus.py"]}
+  - {id: U01, name: ui-core, track: done, status: imported, deps: [C01, G01], owns: ["src/ui/mod.rs"]}
+  - {id: U02, name: text-edit, track: done, status: imported, deps: [], owns: ["src/ui/edit.rs"]}
+  - {id: U03, name: buttons, track: done, status: imported, deps: [C01, G01, F01, U01, X02, X05], owns: ["src/ui/button.rs"]}
+  - {id: U04, name: slider, track: done, status: imported, deps: [C01, G01, U01, X02, X05], owns: ["src/ui/slider.rs"]}
+  - {id: U05, name: text-field, track: done, status: imported, deps: [C01, G01, F01, U01, U02, X02, X05], owns: ["src/ui/field.rs"]}
+  - {id: U06, name: list, track: done, status: imported, deps: [C01, G01, F01, U01, X02, X05], owns: ["src/ui/list.rs"]}
+  - {id: U07, name: skins, track: done, status: imported, deps: [C01, G01, U01, U03, U04], owns: ["src/ui/skin.rs"]}
