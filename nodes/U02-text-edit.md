@@ -28,8 +28,8 @@
 
 ## Tests
 The unit tests in `src/ui/edit.rs` (`mod tests`, 12 tests: `PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features
---lib -- ui::edit::`), among them `random_edits_match_the_model`, which runs 20,000 pseudo-random edits (fixed seed),
-with no cap and with a 7-character cap, against a separately written model over a `Vec<char>`. U05's tests and
+--lib -- ui::edit::`), among them `random_edits_match_the_model`, which runs 20,000 pseudo-random edits (fixed seed)
+with no cap and 20,000 more with a 7-character cap, against a separately written model over a `Vec<char>`. U05's tests and
 `tests/xvfb.rs` (X05) edit a `TextEdit` through `TextField`.
 
 ## Changes
@@ -46,10 +46,11 @@ none: imported
 - **U02-AC-8** — For every character up to U+00FF, `is_word` is `is_alphanumeric() || c == '_'`; `世`, `ж` and `€` are word characters and `—`, `…` and `、` are not. *Verify:* `ui::edit::tests::word_chars_match_unicode_through_latin1` in `src/ui/edit.rs`.
 - **U02-AC-9** — `delete(WordLeft)` and `delete(WordRight)` delete from the cursor to the word motion's stop (`"open the pod bay"` at 12 becomes `"open the  bay"`, then `"open the "`). *Verify:* `ui::edit::tests::word_deletes` in `src/ui/edit.rs`.
 - **U02-AC-10** — Under `with_max_chars(5)`, an insertion is cut to the room left, a full buffer refuses one (`false`), and the characters of a replaced selection count as room; a cap of 0 refuses everything; `with_max_chars` truncates the text already there. *Verify:* `ui::edit::tests::max_chars_cuts_insertions_but_lets_a_selection_be_replaced` in `src/ui/edit.rs`.
-- **U02-AC-11** — With multi-byte text (`é`, `€`, `世界`), the cursor and selection are counted in characters, a word motion treats `éllo€世界` as one word, and moves and deletes never split a character. *Verify:* `ui::edit::tests::multibyte_text_never_splits_a_char` in `src/ui/edit.rs`.
-- **U02-AC-12** — Over 20,000 pseudo-random inserts, deletes, moves, `set_cursor`s and `select_all`s, with no cap and with a 7-character cap, the text, cursor and selection equal a separately written model's after every step. *Verify:* `ui::edit::tests::random_edits_match_the_model` in `src/ui/edit.rs`.
+- **U02-AC-11** — With multi-byte text (`é`, `€`, `世界`), the cursor is counted in characters, a word motion treats `éllo€世界` as one word, and moves and deletes never split a character. *Verify:* `ui::edit::tests::multibyte_text_never_splits_a_char` in `src/ui/edit.rs`.
+- **U02-AC-12** — Over 20,000 pseudo-random inserts, deletes, moves, `set_cursor`s and `select_all`s with no cap and 20,000 more with a 7-character cap, the text, cursor and selection equal a separately written model's after every step. *Verify:* `ui::edit::tests::random_edits_match_the_model` in `src/ui/edit.rs`.
 - **U02-AC-13** — A move without `extend` leaves nothing selected (the anchor follows the cursor). *Verify:* `ui::edit::tests::random_edits_match_the_model` in `src/ui/edit.rs`.
-- **U02-AC-14** — `set_text` and `with_max_chars` leave nothing selected; `max_chars()` returns the cap; `TextEdit::default()` equals `TextEdit::new()`; `selected_text` is empty when nothing is selected. *Verify:* unpinned: no test reads the selection after `set_text`, calls `max_chars()` or `default()`, or reads `selected_text` with nothing selected.
+- **U02-AC-14** — `with_max_chars` leaves nothing selected; `max_chars()` returns the cap; `TextEdit::default()` equals `TextEdit::new()`; `selected_text` is empty when nothing is selected. *Verify:* unpinned: `with_max_chars` is called only on an empty buffer or read for its text, and no test calls `max_chars()` or `default()`, or reads `selected_text` with nothing selected.
+- **U02-AC-15** — `set_text` puts the cursor at the end with nothing selected: a field whose text is set to `"hello world"` loses only `world` to Ctrl+Backspace. *Verify:* `ui::field::tests::input::editing_keys` in `src/ui/field.rs`.
 
 ## Risks
 - Every position is turned from characters to bytes, and back, by walking the string from its start, so each

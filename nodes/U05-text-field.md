@@ -33,7 +33,8 @@
 ## Tests
 The unit tests in `src/ui/field.rs` (`mod tests`, 11 tests, 6 of them in `mod input` with `x11`:
 `PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features --lib -- ui::field::`), with a `Blocks` test font of their own
-(the same as U01's) on a 30 × 12 field at (10, 5) whose text area is (13, 8, 24, 6).
+(the same as U01's), most of them on a 30 × 12 field at (10, 5) whose text area is (13, 8, 24, 6);
+`degenerate_rects_and_fonts_do_not_panic` uses four other rectangles.
 `text_field_takes_real_keys_and_clicks` in `tests/xvfb.rs` (X05) types into a field with XTEST on a real server
 and compares what it draws with the window.
 
@@ -54,6 +55,7 @@ none: imported
 - **U05-AC-11** — A press places the cursor in the scrolled text: with the text scrolled 17 pixels, window x = 13 is text x = 17, inside the fifth character's left half, so the cursor goes to 4. *Verify:* `ui::field::tests::input::clicks_account_for_scrolling` in `src/ui/field.rs`.
 - **U05-AC-12** — `FieldStyle::default()` is a white background, a `0x808080`/`0xffffff` bevel, black text, a `0x000080` selection with white selected text and a black cursor. *Verify:* unpinned: `text_field_takes_real_keys_and_clicks` draws with the default but compares the window with the field's own drawing, so other colours pass.
 - **U05-AC-13** — The text is centred vertically in the text area; the `selection` band shows behind selected text where the glyphs leave it; `cursor: None` hides the cursor; `set_focused(false)` ends a drag; the padding is cut to half the rectangle's width and height. *Verify:* unpinned: the test font fills its 6-pixel cells in a 6-pixel area, every style has a cursor colour, no test unfocuses during a drag, and the degenerate fields are only checked not to panic.
+- **U05-AC-14** — Without Ctrl, Backspace and Delete delete one character and Right moves one character; Ctrl+Right moves a word. *Verify:* unpinned: the tests press plain Backspace only at the start of the text, plain Delete only just before a Ctrl+Delete that takes the rest of the word, and Right never, so making those keys word motions, or Ctrl+Right a one-character move, fails no test.
 
 ## Risks
 - Every draw, hit test and scroll walks the text from its start, measuring each character with the font.

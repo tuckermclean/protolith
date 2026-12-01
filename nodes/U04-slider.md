@@ -47,11 +47,13 @@ none: imported
 - **U04-AC-7** — Motion without the left button held during a drag ends it and answers `Submit`. *Verify:* `ui::slider::tests::input::a_missed_release_ends_the_drag` in `src/ui/slider.rs`.
 - **U04-AC-8** — With step 3 over 0..=100: a wheel notch up over the slider raises the value by a step and down lowers it (`Changed`), clamped at 0 (`Redraw` when nothing changes); a wheel notch not over it is `Ignored`; keys are `Ignored` until focused; focused, Right and Up add a step, Down subtracts one, Page Up adds ten (clamped at `max`), End goes to `max` and Home to 0, and Left at 0 stays 0. The default step of a slider over 0..=7 is 1. *Verify:* `ui::slider::tests::input::wheel_and_keys_step` in `src/ui/slider.rs`.
 - **U04-AC-9** — Disabling a slider during a drag ends the drag, and a disabled slider, even focused, answers `Ignored` to a press, motion, the wheel and keys. *Verify:* `ui::slider::tests::input::disabled_ignores_everything` in `src/ui/slider.rs`.
-- **U04-AC-10** — The default step is a twentieth of `max` once `max` is 20 or more; Page Down subtracts ten steps; a horizontal wheel (`dx`) changes the value by `dx` steps. *Verify:* unpinned: the tests use `with_step(3)` or a `max` under 20, press no Page Down and scroll only vertically.
+- **U04-AC-10** — The default step is a twentieth of `max` once `max` is 20 or more; Page Down subtracts ten steps; Left subtracts a step; a horizontal wheel (`dx`) changes the value by `dx` steps. *Verify:* unpinned: the tests use `with_step(3)` or a `max` under 20, press no Page Down, press Left only at 0 and scroll only vertically.
 - **U04-AC-11** — The default look fills a disabled slider's thumb with `shadow`, draws a dragged thumb sunken, places a vertical groove down the middle of the track, and draws U01's focus ring when focused. *Verify:* unpinned: the drawing test draws one enabled, idle, unfocused horizontal slider.
 - **U04-AC-12** — A press on the thumb keeps the point where it was grabbed for the drag, rather than re-centring the thumb on the pointer. *Verify:* unpinned: in the tests' geometry a re-centred thumb rounds to the same values, so `press_on_the_thumb_keeps_the_grab_point` and `vertical_runs_upward` still pass.
 
 ## Risks
+- `thumb_rect` computes the thumb's offset in 64 bits and clamps it into `i32`; no test checks the clamp (an
+  offset that wraps instead still passes `values_clamp_and_degenerate_geometry_is_total`).
 - A press on the track puts the thumb's centre at the pointer, rounded to the nearest value; with few values
   over a long track the thumb then snaps away from the pointer.
 - `handle` uses the event's own coordinates and the left button only; the caller passes only the slider's

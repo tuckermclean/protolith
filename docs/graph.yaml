@@ -30,7 +30,7 @@ nodes:
   - {id: G02, name: bmp-decoder, track: done, status: imported, deps: [G01], owns: ["src/canvas/bmp.rs"]}
   - {id: F01, name: font, track: done, status: imported, deps: [C01, G01], owns: ["src/font/mod.rs"]}
   - {id: F02, name: terminus, track: done, status: imported, deps: [C01, G01, F01], owns: ["src/font/terminus.rs", "tools/gen-terminus.py"]}
-  - {id: U01, name: ui-core, track: done, status: imported, deps: [C01, G01, F01, X02, X05], owns: ["src/ui/mod.rs"]}
+  - {id: U01, name: ui-core, track: done, status: imported, deps: [C01, G01], owns: ["src/ui/mod.rs"]}
   - {id: U02, name: text-edit, track: done, status: imported, deps: [], owns: ["src/ui/edit.rs"]}
   - {id: U03, name: buttons, track: done, status: imported, deps: [C01, G01, F01, U01, X02, X05], owns: ["src/ui/button.rs"]}
   - {id: U04, name: slider, track: done, status: imported, deps: [C01, G01, U01, X02, X05], owns: ["src/ui/slider.rs"]}

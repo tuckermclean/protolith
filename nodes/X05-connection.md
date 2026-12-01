@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02, P01, P02, P03, P04, X01, X02, X03, X04 | U01, U03, U04, U05, U06 | L |
+| done | C01, C02, P01, P02, P03, P04, X01, X02, X03, X04 | U03, U04, U05, U06 | L |
 
 **Owns:** `src/x11/connection.rs`, `Connection`: windows you present pixels to and the events they get;
 `src/x11/mod.rs`, the root of `x11`; `tests/xvfb.rs`, the end-to-end tests against real Xvfb servers; and
@@ -163,7 +163,7 @@ none: imported
   `caps_lock_and_server_autorepeat` (X05-AC-67) when the server does not autorepeat XTEST keys; neither skipped here.
 - A lost wake would hang `waker_interrupts_a_blocking_wait_from_another_thread`; its watchdog exits the test
   process (code 101) after 10 seconds instead.
-- `tests/xvfb.rs` imports `canvas` (G01), `font` (F01) and `ui` (whose node comes later) for its two tests of those
+- `tests/xvfb.rs` imports `canvas` (G01), `font` (F01) and `ui` (U01 to U07) for its two tests of those
   features only; under the owner's rule (a node takes deps only from its code's `use` lines) these test-only
   imports are not deps. Other nodes' criteria cite those tests (X02-AC-13); changing them changes this node's file.
 - Other nodes' criteria cite tests of `tests/xvfb.rs` and `tests/xauth.rs` (P01, P04, X01, X02, X04) and of

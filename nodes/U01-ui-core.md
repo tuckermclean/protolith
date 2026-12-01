@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, G01, F01, X02, X05 | U03, U04, U05, U06, U07 | S |
+| done | C01, G01 | U03, U04, U05, U06, U07 | S |
 
 **Owns:** `src/ui/mod.rs`, the root of the widgets (feature `ui`): `Response`, the default-look `Style`, the bevel and focus-ring helpers the widgets share, and the test helpers their tests share.
 
@@ -54,8 +54,10 @@ none: imported
   file needs a `mod` line and a re-export here.
 - `edge` computes a rectangle's far edge in 64 bits and clamps it into `i32`; no test checks the clamp, only that
   nothing panics (U01-AC-2).
-- The test module's event builders import `x11` (X02's `Key` and `Modifiers`, X05's `Event`, `MouseButton`,
-  `MouseButtons` and `WindowId`) and its `Blocks` implements F01's `Font`; a change to those types reaches every
-  widget's tests through here.
+- The test module (`#[cfg(test)] mod tests`) imports `x11` for its event builders (X02's `Key` and `Modifiers`,
+  X05's `Event`, `MouseButton`, `MouseButtons` and `WindowId`), and its `Blocks` implements F01's `Font`. These
+  imports are for its tests only: under the owner's rule (deps come only from code, never from test-only imports,
+  whether in a test file or in an in-file test module) they are not deps of U01. A change to those types reaches
+  every widget's tests through here.
 - `tests/xvfb.rs` (X05) imports `ui` for its two widget tests; under the owner's rule (a node takes deps only from
   its code's `use` lines) that import is not a dep of X05.

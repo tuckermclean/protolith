@@ -10,7 +10,8 @@
 `src/ui/list.rs` (`ui::list`, re-exported by U01 as `ui::List`):
 - `List` has public `items: Vec<String>`, edited freely: the selection and the scroll position are kept in range
   when read. `new(rect, row_height)` (empty, the row height at least 1), `rect`/`set_rect`, `row_height`,
-  `selected`, `select(row)` (an out-of-range row selects nothing; a selected row is scrolled into view), `top`
+  `selected`, `select(row)` (an `Option<usize>`: `None`, or an out-of-range row, selects nothing; a selected row is
+  scrolled into view), `top`
   (the first row shown) and `set_top` (both clamped to `max_top`), `visible_rows` (whole rows that fit),
   `max_top` (the last row at the bottom), `row_at(x, y)` (the row under a point, partly shown rows included),
   `is_focused`/`set_focused`, `is_enabled`/`set_enabled`. A scroll bar is a vertical U04 `Slider` over `max_top`
