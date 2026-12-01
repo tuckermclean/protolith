@@ -11,7 +11,6 @@ out_of_scope:
   - {glob: "LICENSE-APACHE", reason: "license text"}
 adoption:
   areas:
-    - {name: font, globs: ["src/font/mod.rs", "src/font/terminus.rs", "tools/"]}
     - {name: ui, globs: ["src/ui/"]}
     - {name: examples, globs: ["examples/"]}
     - {name: project, globs: [".github/", "Cargo.toml", "README.md", "CHANGELOG.md", "CLAUDE.md", "rustfmt.toml", ".gitignore"]}
@@ -30,3 +29,5 @@ nodes:
   - {id: X05, name: connection, track: done, status: imported, deps: [C01, C02, P01, P02, P03, P04, X01, X02, X03, X04], owns: ["src/x11/connection.rs", "src/x11/mod.rs", "tests/xvfb.rs", "tests/xauth.rs"]}
   - {id: G01, name: canvas, track: done, status: imported, deps: [C01], owns: ["src/canvas/mod.rs"]}
   - {id: G02, name: bmp-decoder, track: done, status: imported, deps: [G01], owns: ["src/canvas/bmp.rs"]}
+  - {id: F01, name: font, track: done, status: imported, deps: [C01, G01], owns: ["src/font/mod.rs"]}
+  - {id: F02, name: terminus, track: done, status: imported, deps: [C01, G01, F01], owns: ["src/font/terminus.rs", "tools/gen-terminus.py"]}

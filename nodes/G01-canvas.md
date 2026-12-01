@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01 | G02 | M |
+| done | C01 | F01, F02, G02 | M |
 
 **Owns:** `src/canvas/mod.rs`, the software canvas (feature `canvas`): an owned `0x00RRGGBB` image with a clip rectangle, fills, alpha blending and blits.
 
