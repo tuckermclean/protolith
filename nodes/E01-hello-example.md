@@ -20,9 +20,10 @@ of its own `Vec<u32>` pixels, and events in a loop. It uses no canvas, font or w
   that error (C02's `Result`).
 
 ## Tests
-No test runs the example. The gate (`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features`) compiles it, as a test
-harness that holds no tests; `PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features --example hello` builds it alone.
-A compile error fails the gate with a compiler error, not a `... FAILED` line.
+No test runs the example. The gate (`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features`) builds it as a plain
+program, as `cargo test` builds every example to check that it compiles, and does not run it;
+`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features --example hello` builds it alone, as a test harness that holds
+no tests. A compile error fails the gate with a compiler error, not a `... FAILED` line.
 
 ## Changes
 none: imported

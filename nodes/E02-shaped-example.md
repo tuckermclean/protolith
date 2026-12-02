@@ -21,13 +21,14 @@ with `cargo run --example shaped`) shows the window features the crate was built
   (`present_rect`).
 - Input: a left-press on the title strip starts a window-manager move (`begin_drag_move`); a left-press on the
   close box, Escape, `q` or the close button ends the program; space pauses and resumes the animation; `t`
-  toggles always-on-top (`set_always_on_top`) and redraws the grip lines amber when on top; any other key press is
-  printed to stderr.
+  toggles always-on-top (`set_always_on_top`) and redraws the grip lines amber when on top (space and `t` act on
+  a fresh press only); any other key press, an autorepeated space or `t` included, is printed to stderr.
 
 ## Tests
-No test runs the example. The gate (`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features`) compiles it, as a test
-harness that holds no tests; `PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features --example shaped` builds it
-alone. A compile error fails the gate with a compiler error, not a `... FAILED` line.
+No test runs the example. The gate (`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features`) builds it as a plain
+program, as `cargo test` builds every example to check that it compiles, and does not run it;
+`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features --example shaped` builds it alone, as a test harness that holds
+no tests. A compile error fails the gate with a compiler error, not a `... FAILED` line.
 
 ## Changes
 none: imported

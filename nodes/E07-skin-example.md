@@ -32,9 +32,10 @@ titled `protolith: skin`, not resizable. Nothing plays: a clock runs while "play
   the close button end the program. The face is redrawn whole and presented after each event and clock tick.
 
 ## Tests
-No test runs the example. The gate (`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features`) compiles it, as a test
-harness that holds no tests; `PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features --example skin` builds it alone.
-A compile error fails the gate with a compiler error, not a `... FAILED` line. U07's unit tests check the
+No test runs the example. The gate (`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features`) builds it as a plain
+program, as `cargo test` builds every example to check that it compiles, and does not run it;
+`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features --example skin` builds it alone, as a test harness that holds no
+tests. A compile error fails the gate with a compiler error, not a `... FAILED` line. U07's unit tests check the
 `draw_sprite` methods the example calls.
 
 ## Changes

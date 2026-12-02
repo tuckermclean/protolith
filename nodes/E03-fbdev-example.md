@@ -8,7 +8,8 @@
 
 ## Purpose
 `examples/fbdev.rs` (the example `fbdev`; Cargo.toml gives it `required-features = ["fbdev"]`; README.md runs it
-with `cargo run --example fbdev`, from a text console, as a user that can write `/dev/fb0`) shows C03's presenter:
+with `cargo run --example fbdev` from a text console; its doc comment adds: as a user that can write `/dev/fb0`)
+shows C03's presenter:
 - It opens `/dev/fbN` with `Framebuffer::open_index(N)`, N being the first argument (0 when it is missing or not a
   number), and prints the device's width, height, bits per pixel and stride to stderr.
 - It builds an XRGB frame (C01's `Frame::xrgb`) of the framebuffer's visible size (C02's `Present::size`): eight
@@ -17,10 +18,11 @@ with `cargo run --example fbdev`, from a text console, as a user that can write 
   permission, an unsupported depth) is returned from `main`.
 
 ## Tests
-No test runs the example (it needs a real framebuffer device). The gate (`PROTOLITH_REQUIRE_XVFB=1 cargo test
---all-features`) compiles it, as a test harness that holds no tests; `PROTOLITH_REQUIRE_XVFB=1 cargo test
---all-features --example fbdev` builds it alone. A compile error fails the gate with a compiler error, not a
-`... FAILED` line.
+No test runs the example (it needs a real framebuffer device). The gate
+(`PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features`) builds it as a plain program, as `cargo test` builds every
+example to check that it compiles, and does not run it; `PROTOLITH_REQUIRE_XVFB=1 cargo test --all-features
+--example fbdev` builds it alone, as a test harness that holds no tests. A compile error fails the gate with a
+compiler error, not a `... FAILED` line.
 
 ## Changes
 none: imported
