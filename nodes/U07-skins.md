@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, G01, U01, U03, U04 | none | S |
+| done | C01, G01, U01, U03, U04 | E07 | S |
 
 **Owns:** `src/ui/skin.rs`, sprite-sheet looks for the widgets: where each state's picture is in a sheet, and the `draw_sprite` methods that pick and blit it.
 

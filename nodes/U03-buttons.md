@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, G01, F01, U01, X02, X05 | U07 | M |
+| done | C01, G01, F01, U01, X02, X05 | E06, E07, U07 | M |
 
 **Owns:** `src/ui/button.rs`, `Button` and `Toggle`: push and on/off buttons, their input and their default look.
 

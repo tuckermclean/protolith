@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, G01, F01 | none | S |
+| done | C01, G01, F01 | E05, E06 | S |
 
 **Owns:** `src/font/terminus.rs`, the embedded Terminus Font subset (features `font-terminus-*`), and `tools/gen-terminus.py`, the tool that generates its glyph tables from upstream BDF.
 
