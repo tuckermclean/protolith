@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02 | E03 | M |
+| done | C01, C02 | E03, R01 | M |
 
 **Owns:** `src/fbdev.rs`, the console framebuffer presenter (feature `fbdev`), and `tests/fbdev.rs`, its tests
 against a scratch device file and a fake sysfs directory.

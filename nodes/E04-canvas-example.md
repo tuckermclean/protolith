@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02, X02, X05, G01, G02 | none | S |
+| done | C01, C02, X02, X05, G01, G02 | R01 | S |
 
 **Owns:** `examples/canvas.rs`, software drawing with the canvas: a sprite sheet drawn in code, then blitted, colour-keyed, blended and scaled into a window.
 
