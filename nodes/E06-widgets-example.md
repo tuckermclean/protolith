@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02, X02, X05, G01, F01, F02, U01, U02, U03, U04, U05, U06 | none | S |
+| done | C01, C02, X02, X05, G01, F01, F02, U01, U02, U03, U04, U05, U06 | R01 | S |
 
 **Owns:** `examples/widgets.rs`, every widget in its default look, wired together: buttons, a toggle, sliders, a list with a scroll bar and a text field.
 

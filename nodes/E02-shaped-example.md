@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02, X02, X03, X05 | none | S |
+| done | C01, C02, X02, X03, X05 | R01 | S |
 
 **Owns:** `examples/shaped.rs`, a borderless, round-cornered, draggable little player face drawn in code, with an animated clock and analyzer.
 
