@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02, C03 | none | S |
+| done | C01, C02, C03 | R01 | S |
 
 **Owns:** `examples/fbdev.rs`, a test card painted once onto a Linux console framebuffer.
 

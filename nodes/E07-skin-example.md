@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02, X02, X05, G01, G02, F01, U01, U03, U04, U07 | none | M |
+| done | C01, C02, X02, X05, G01, G02, F01, U01, U03, U04, U07 | R01 | M |
 
 **Owns:** `examples/skin.rs`, a skinned player face: every widget drawn from sprite sheets, from a built-in skin drawn in code or from an unpacked classic skin directory.
 

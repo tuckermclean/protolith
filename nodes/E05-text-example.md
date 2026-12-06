@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02, X02, X05, G01, F01, F02, U01, U02, U05 | none | S |
+| done | C01, C02, X02, X05, G01, F01, F02, U01, U02, U05 | R01 | S |
 
 **Owns:** `examples/text.rs`, bitmap text: Terminus at several sizes, a sprite-sheet font, and a text field.
 
