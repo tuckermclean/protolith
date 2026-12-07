@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, G01, F01, U01, U02, X02, X05 | E05, E06 | M |
+| done | C01, G01, F01, U01, U02, X02, X05 | E05, E06, T01 | M |
 
 **Owns:** `src/ui/field.rs`, `TextField`: a `TextEdit` on screen, with keyboard focus, mouse placement and drag-selection, horizontal scrolling and its drawing.
 

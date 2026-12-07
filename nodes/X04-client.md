@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C02, P01, P02, P03, P04, X01 | X05 | M |
+| done | C02, P01, P02, P03, P04, X01 | T01, X05, X06, X07 | M |
 
 **Owns:** `src/x11/client.rs`, one protocol connection: the socket, sequence numbers and the sorting of what the
 server sends into replies, errors and events; and `src/x11/fake.rs`, the in-process fake X server the x11 unit

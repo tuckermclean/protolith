@@ -9,8 +9,6 @@ out_of_scope:
   - {glob: "third_party/", reason: "the Terminus Font's license notice and OFL text, kept as upstream gives them"}
   - {glob: "LICENSE-MIT", reason: "license text"}
   - {glob: "LICENSE-APACHE", reason: "license text"}
-adoption:
-  areas: []
 nodes:
   - {id: C01, name: pixel, track: done, status: imported, deps: [], owns: ["src/pixel.rs"]}
   - {id: C02, name: crate-root, track: done, status: imported, deps: [C01], owns: ["src/lib.rs", "src/error.rs"]}
@@ -45,3 +43,9 @@ nodes:
   - {id: R01, name: manifest, track: done, status: imported, deps: [C03, X05, E01, E02, E03, E04, E05, E06, E07], owns: ["Cargo.toml", "rustfmt.toml", ".gitignore"]}
   - {id: R02, name: ci, track: done, status: imported, deps: [R01, X05], owns: [".github/"]}
   - {id: R03, name: docs, track: done, status: imported, deps: [C01, C02, X02, X05, R01], owns: ["README.md", "CHANGELOG.md", "CLAUDE.md"]}
+  - {id: T01, name: test-move, track: now, status: planned, deps: [C01, C03, P01, P02, P03, P04, X01, X02, X03, X04, X05, G01, G02, F01, F02, U01, U02, U03, U04, U05, U06, U07], owns: ["src/**/tests.rs"], summary: "Move every inline unit-test module into a tests.rs file of its own, tests unchanged, so the tester role can write unit tests."}
+  - {id: X06, name: bounded-out-buffer, track: now, status: planned, deps: [X04, T01, R03], summary: "Lower OUT_BUF_CAP to the 32 KB band budget, keep the client's output buffer at or below it, and let a caller build a request straight into it."}
+  - {id: X07, name: banded-uploads, track: now, status: planned, deps: [C01, P04, X04, X05, X06, T01, R03], summary: "Present frames as PutImage bands of at most 32 KB converted straight into the client's output buffer, with no whole-area conversion buffer and no per-request copy."}
+  - {id: G03, name: indexed-images, track: now, status: planned, deps: [G01, G02, T01, R03], owns: ["src/canvas/indexed.rs"], summary: "Keep palette BMPs at one byte per pixel as a canvas::IndexedImage, decoded by bmp::decode_indexed and blitted into a Canvas with every Blit mode."}
+  - {id: F03, name: terminus-bold-comments, track: now, status: planned, deps: [F02], summary: "Make the Terminus 12 px bold comments say what is true: identical to 12 px regular for the shipped glyph subset only."}
+  - {id: R04, name: claude-md-pointers, track: now, status: planned, deps: [R03], summary: "Make CLAUDE.md point to AGENTS.md for the rules and to SPEC.md and docs/graph.yaml for the plan and state."}

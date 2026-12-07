@@ -50,14 +50,18 @@ Done (nothing is half-built):
   needs (`become_window_manager`, frame windows, `WindowOptions::parent`, `Event::Foreign` and the WM requests),
   and `Connection::window_position` and `WindowOptions::transient_for`.
 
-Planned, in this order:
-1. Unit tests move out of the source files: each inline `#[cfg(test)] mod tests { … }` goes to a file of its own
-   (`src/x11/client.rs` → `src/x11/client/tests.rs`, with `#[cfg(test)] mod tests;` left in its place), the tests
-   unchanged, so the tester role can write unit tests. This comes before any other planned work.
-2. Client memory, issue #1 part A: PutImages in bands of a fixed budget, written straight into `Client::out`,
-   which stays at or below `OUT_BUF_CAP`; no whole-window conversion buffer and no per-request copy.
-3. Client memory, issue #1 part B: palette BMPs kept indexed at one byte per pixel, with blits from the indexed
-   image into a `Canvas`.
+Planned, in this order (the nodes in `docs/graph.yaml`):
+1. **T01**: unit tests move out of the source files: each inline `#[cfg(test)] mod tests { … }` goes to a file of its
+   own (`src/x11/client.rs` → `src/x11/client/tests.rs`, with `#[cfg(test)] mod tests;` left in its place), the tests
+   unchanged, so the tester role can write unit tests. It comes before issue #1's nodes, which depend on it.
+2. Client memory, issue #1 part A: **X06** lowers `OUT_BUF_CAP` to the band budget, keeps `Client::out` at or below
+   it and lets a caller build a request straight into it; then **X07** sends PutImages in bands of that budget,
+   converted straight into `Client::out`, with no whole-window conversion buffer and no per-request copy.
+3. Client memory, issue #1 part B: **G03** keeps palette BMPs indexed at one byte per pixel (`canvas::IndexedImage`,
+   `bmp::decode_indexed`), with blits from the indexed image into a `Canvas`.
+
+Small fixes, in any order: **F03** makes the Terminus 12 px bold comments true (issue #15), and **R04** points
+`CLAUDE.md` at `SPEC.md` and `docs/graph.yaml` for the plan (issue #6).
 
 Not planned here: rewiring Stele onto protolith is Stele's own work (when it happens, Stele maps its 12 px bold to
 `REGULAR_12`, because upstream Terminus has no real 12 px bold). New needs of phonolite or lintel come in as
@@ -102,16 +106,19 @@ Purpose, Tests, Changes, Gate and Risks. The Gate's criteria read `- **<ID>-AC-<
 from 1; *Verify:* names the test that shows the criterion, or reads `unpinned` when no test does.
 
 ## Open decisions
-Each has a default, used unless the owner decides otherwise; issue #1's two are settled when its nodes are written.
-- **OD1, the band budget (issue #1 A).** Default: 32 KB, by lowering `OUT_BUF_CAP` to it, so every band fits the
-  output buffer and the buffer's size is the band budget.
-- **OD2, the indexed image API (issue #1 B).** Default: a new `bmp::decode_indexed` returning a new
-  `canvas::IndexedImage` (width, height, `Vec<u8>` pixels, a palette of up to 256 colours); `bmp::decode` keeps
-  returning a `Canvas`, unchanged.
+Each has a default, used unless the owner decides otherwise.
 - **OD3, unit tests for a new source file.** The tester may not write source files, so it cannot add the
   `#[cfg(test)] mod tests;` line a new file would need. Default: a new file's unit tests go in its parent
   module's `tests.rs` (reaching it by its crate path), or in `tests/` when they test public API; a later node may
   move them next to the file once it exists.
+
+## Settled decisions
+The owner took the defaults of issue #1's two decisions (answer to Q5 on the adoption issue); its nodes build them.
+- **OD1, the band budget (issue #1 A): 32 KB**, by lowering `OUT_BUF_CAP` to 32,768 bytes, so every band fits the
+  output buffer and the buffer's size is the band budget (X06, X07).
+- **OD2, the indexed image API (issue #1 B):** a new `bmp::decode_indexed` returning a new `canvas::IndexedImage`
+  (width, height, `Vec<u8>` pixels, a palette of up to 256 colours); `bmp::decode` keeps returning a `Canvas`,
+  unchanged (G03).
 
 ## Conventions
 - Branches `node/<ID>-<name>` for a node and `spec/<topic>` for a spec change; never a push to `main`.

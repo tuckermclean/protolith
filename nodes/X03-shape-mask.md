@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01 | E02, X05 | S |
+| done | C01 | E02, T01, X05 | S |
 
 **Owns:** `src/x11/shape.rs`, the conversion of a bitmap mask into the rectangle list the SHAPE extension takes.
 

@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, G01, U01, X02, X05 | E06, E07, U07 | M |
+| done | C01, G01, U01, X02, X05 | E06, E07, T01, U07 | M |
 
 **Owns:** `src/ui/slider.rs`, `Slider`: a value from 0 to `max` set by dragging a thumb along a track, horizontal or vertical, with its input and default look.
 

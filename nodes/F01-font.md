@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, G01 | E05, E06, E07, F02, U03, U05, U06 | S |
+| done | C01, G01 | E05, E06, E07, F02, T01, U03, U05, U06 | S |
 
 **Owns:** `src/font/mod.rs`, bitmap text on a canvas (feature `font`): the `Font` trait and `SheetFont`, glyphs cut from a sprite sheet.
 

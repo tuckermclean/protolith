@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C01, C02, X02, X05, R01 | none | S |
+| done | C01, C02, X02, X05, R01 | G03, R04, X06, X07 | S |
 
 **Owns:** `README.md`, what the crate is, does and does not do, how it is built, tested and run; `CHANGELOG.md`,
 the changes of the unreleased 0.1.0; and `CLAUDE.md`, a pointer to `AGENTS.md`.
