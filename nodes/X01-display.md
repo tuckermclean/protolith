@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | X04, X05 | S |
+| done | none | T01, X04, X05 | S |
 
 **Owns:** `src/x11/display.rs`, finding the X server: `$DISPLAY` parsing and the `.Xauthority` lookup.
 

@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | E05, E06, U05 | M |
+| done | none | E05, E06, T01, U05 | M |
 
 **Owns:** `src/ui/edit.rs`, `TextEdit`: a single-line edit buffer with a cursor, a selection and word motions, with no drawing and no input decoding.
 

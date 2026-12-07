@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | G01 | E04, E07 | M |
+| done | G01 | E04, E07, G03, T01 | M |
 
 **Owns:** `src/canvas/bmp.rs`, the Windows/OS/2 BMP decoder (feature `bmp`) that turns a skin's sprite sheet into a canvas.
 
