@@ -48,6 +48,59 @@ fn main() -> protolith::Result<()> {
 Both backends implement one trait, `Present`, for code that should not care
 where its pixels go.
 
+### Bitmap pages
+
+To measure and paint a line without a display, enable `page-sans`, `page-serif`
+or `page-mono`. `page-fonts` selects all three. `page-x11` adds the core X
+font reader with a small compiled-in mono fallback. Combine it with a
+proportional family if you need that family offline. The existing `font` and
+`ui` features do not select any of these options.
+
+```rust
+# #[cfg(feature = "page-fonts")] {
+use protolith::font::page::{builtin, Family, Request};
+use protolith::canvas::Canvas;
+
+let face = builtin(Request { family: Family::Sans, size_64: 16 * 64,
+                             bold: false, italic: false });
+let mut band = Canvas::new(160, 32);
+let width = face.measure_64("Wii gj");
+assert_eq!(face.draw(&mut band, "Wii gj", 0, 20, 0xffffff), width);
+# }
+```
+
+Keep the resolved `Face` for both layout and painting. The pen and advances use signed
+1/64 pixels. Canvas origins and baselines are in whole pixels. The baseline increases downwards. `glyph` borrows
+top-to-bottom, MSB-first rows. Use `for_each_run` for the same pixel spans as
+`Face::draw`, including negative bearings and fractional cell boundaries.
+For a C painter keep the face alive while reading its rows or copy them first.
+The host owns aliases, shaping, line breaking, zoom, clipping and band buffers.
+The `Font` adapter retains the widget convention of a top origin and whole
+pixel advances.
+
+Sans and serif select the nearest native strike in four styles. Headings
+above 36 px use integer enlargement. Mono reuses the regular and bold 8×16
+Terminus cells and slants them when requested. Sizes are capped at 128 px.
+Zero has no ink or advance. Missing graphics use the face's replacement.
+A disabled family falls back to the first enabled family in sans, serif,
+mono order.
+
+`Server::new(connection.client(), budget)` borrows an existing X11 client.
+Use `list` for discovery, `load` for errors or `resolve` for built-in fallback.
+Supply a name like `fixed` or a complete XLFD matching the desired style.
+The server chooses the first match for a pattern. A cold load copies masks
+from a private pixmap, releases the X resources and caches the face by
+pattern and request. Loads may block. Resolve outside the paint loop.
+Measurement and band painting then run locally, even after disconnect.
+Compare `metrics()` before reusing line breaks when switching providers.
+The byte limit covers retained entries. Temporary image replies (up to
+8 MiB), allocator overhead and any faces the application keeps are extra.
+
+Try `cargo run --example page --no-default-features --features page-fonts`
+headless. Add `,page-x11` to the feature list and `-- fixed` to use the
+current X server. [Source hashes and reproduction](tools/page-fonts/README.md)
+include instructions to verify against the pinned consumer.
+
 ### Staging rectangles
 
 With the default `staging` feature, start a `Pending::default()` for one
@@ -143,3 +196,7 @@ MIT or Apache-2.0, at your option — except the embedded subset of
 Zhekov (`src/font/terminus/`, compiled in only by the `font-terminus-*`
 features), which is under the SIL Open Font License 1.1; see
 [`third_party/terminus-font/`](third_party/terminus-font/).
+
+The opt-in sans and serif masks are Adobe/DEC X.Org bitmap subsets.
+The [copyright and permission notices](tools/page-fonts/NOTICE) apply
+to all copies, including binaries that embed the masks.
