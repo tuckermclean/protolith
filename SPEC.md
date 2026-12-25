@@ -54,6 +54,9 @@ Done (nothing is half-built):
 can collect private rectangles in `Pending`, yield during conversion and publish together. Immediate
 presentation stays available. X06 and X07 still cover output buffering and upload conversion.
 
+**F04** (issue #30) shares page font metrics and monochrome glyphs between an external painter and a
+Canvas. Static families and live X11 lookup are opt-in. The caller owns page layout and reflow.
+
 Planned, in this order (the nodes in `docs/graph.yaml`):
 1. **T01**: unit tests move out of the source files: each inline `#[cfg(test)] mod tests { … }` goes to a file of its
    own (`src/x11/client.rs` → `src/x11/client/tests.rs`, with `#[cfg(test)] mod tests;` left in its place), the tests
@@ -64,8 +67,6 @@ Planned, in this order (the nodes in `docs/graph.yaml`):
 3. Client memory, issue #1 part B: **G03** keeps palette BMPs indexed at one byte per pixel (`canvas::IndexedImage`,
    `bmp::decode_indexed`), with blits from the indexed image into a `Canvas`.
 
-4. **F04**, issue #30, shares page font metrics and monochrome glyphs between an external painter and a
-   Canvas. Static families and live X11 lookup are opt-in. The caller owns page layout and reflow.
 
 Small fixes, in any order: **F03** makes the Terminus 12 px bold comments true (issue #15), and **R04** points
 `CLAUDE.md` at `SPEC.md` and `docs/graph.yaml` for the plan (issue #6).

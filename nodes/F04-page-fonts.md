@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| now | C01, C02, G01, F01, F02, X04, X05, R01, R03 | none | M |
+| done | C01, C02, G01, F01, F02, X04, X05, R01, R03 | none | M |
 
 **Owns:** `src/font/page/`, the shared page API, masks and X11 loader, `tests/page.rs` and `tests/page_x11.rs`,
 the consumer and server checks, `examples/page.rs`, `tools/gen-page.py` and `tools/page-fonts/`, the generator and its provenance.

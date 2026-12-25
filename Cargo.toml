@@ -7,7 +7,8 @@ description = "Pixels in a window with nothing underneath: a dependency-free, un
 repository = "https://github.com/tuckermclean/protolith"
 # The crate is MIT OR Apache-2.0; the embedded Terminus glyphs (src/font/terminus/,
 # used only by the font-terminus-* features) are OFL-1.1.
-license = "(MIT OR Apache-2.0) AND OFL-1.1"
+# Adobe/DEC proportional bitmap subsets: see tools/page-fonts/NOTICE.
+license-file = "tools/page-fonts/NOTICE"
 keywords = ["x11", "framebuffer", "window", "pixels", "fbdev"]
 categories = ["gui", "graphics", "rendering"]
 readme = "README.md"
@@ -36,6 +37,13 @@ canvas = []
 bmp = ["canvas"]
 # Bitmap text on a canvas: the `Font` trait and sprite-sheet fonts.
 font = ["canvas"]
+# Page masks and metrics. Select individual families or all static tables.
+page-sans = ["font"]
+page-serif = ["font"]
+page-mono = ["font-terminus-16", "font-terminus-16-bold"]
+page-fonts = ["page-sans", "page-serif", "page-mono"]
+# The fixed-pitch subset is the minimum offline fallback.
+page-x11 = ["x11", "page-mono"]
 # The Terminus Font subset (OFL-1.1), one feature per size and weight, so a
 # program carries only the bitmaps it uses (16 px regular: 3 KB of data).
 font-terminus-12 = ["font"]
@@ -89,3 +97,7 @@ required-features = ["x11"]
 [[test]]
 name = "fbdev"
 required-features = ["fbdev"]
+
+[[example]]
+name = "page"
+required-features = ["page-fonts"]
