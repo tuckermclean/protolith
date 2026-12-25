@@ -59,7 +59,12 @@
 #![warn(rust_2018_idioms, unreachable_pub)]
 
 mod error;
+#[cfg(all(feature = "staging", any(feature = "x11", feature = "fbdev")))]
+mod pending;
 mod pixel;
+
+#[cfg(all(feature = "staging", any(feature = "x11", feature = "fbdev")))]
+pub use pending::Pending;
 
 #[cfg(all(doctest, feature = "x11"))]
 #[doc = include_str!("../README.md")]

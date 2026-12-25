@@ -107,6 +107,8 @@ pub fn read_fb_info(sysfs_dir: &Path) -> Result<FbInfo> {
 #[derive(Debug)]
 pub struct Framebuffer {
     device: File,
+    #[cfg(feature = "staging")]
+    target: crate::pending::Target,
     path: PathBuf,
     info: FbInfo,
     format: PixelFormat,
@@ -138,7 +140,16 @@ impl Framebuffer {
             .open(device)
             .map_err(|e| Error::Io(std::io::Error::new(e.kind(), format!("{}: {e}", device.display()))))?;
         let pan = Some(sysfs_dir.join("pan")).filter(|p| p.exists());
-        Ok(Framebuffer { device: file, path: device.to_path_buf(), info, format, scratch: Vec::new(), pan })
+        Ok(Framebuffer {
+            #[cfg(feature = "staging")]
+            target: Default::default(),
+            device: file,
+            path: device.to_path_buf(),
+            info,
+            format,
+            scratch: Vec::new(),
+            pan,
+        })
     }
 
     /// Geometry.
@@ -171,16 +182,74 @@ impl Framebuffer {
         if done.is_empty() {
             return Ok(());
         }
+        self.write_band(done, dst_stride, full_rows && done.width == area.width, &self.scratch)
+    }
+    #[cfg(feature = "staging")]
+    fn staging_layout(&self) -> crate::pending::Layout {
+        crate::pending::Layout { id: 0, bounds: Rect::from_size(self.info.width, self.info.height), format: self.format, pad: 1 }
+    }
+
+    #[cfg(feature = "staging")]
+    /// Snapshot a clipped rectangle without writing to the device.
+    pub fn stage(&self, pending: &mut crate::Pending, frame: &Frame<'_>, rect: Rect) -> Result<()> {
+        pending.bind(&self.target)?;
+        pending.stage(self.staging_layout(), frame, rect)
+    }
+
+    #[cfg(feature = "staging")]
+    /// Snapshot a clipped rectangle in strips of at most `rows` rows each.
+    /// A zero budget is invalid. A callback error cancels all staged damage.
+    pub fn stage_rows(&self, pending: &mut crate::Pending, frame: &Frame<'_>, rect: Rect, rows: u32, mut poll: impl FnMut(&Self) -> Result<()>) -> Result<()> {
+        pending.bind(&self.target)?;
+        pending.stage_bands(self.staging_layout(), frame, rect, rows, || poll(self))
+    }
+
+    #[cfg(feature = "staging")]
+    /// Submit staged damage. An I/O error can leave a partial repaint.
+    pub fn publish(&self, pending: crate::Pending) -> Result<()> {
+        self.publish_batch(&pending, usize::MAX)
+    }
+
+    #[cfg(feature = "staging")]
+    /// Publish a borrowed update, grouping up to `batch` regions at a time.
+    /// All groups share the pan offset sampled at the first write.
+    /// Use a positive limit. The update stays available for another publication.
+    pub fn publish_batch(&self, pending: &crate::Pending, batch: usize) -> Result<()> {
+        if batch == 0 {
+            return Err(Error::InvalidArgument("empty batch".into()));
+        }
+        let layout = self.staging_layout();
+        pending.check_target(&self.target)?;
+        pending.validate(layout)?;
+        let mut pan = None;
+        for (rect, bytes, stride) in pending.groups(layout, batch) {
+            let offset = *pan.get_or_insert_with(|| self.current_pan());
+            let full = rect.width == self.info.width && stride == self.info.stride as usize;
+            self.write_at_pan(offset, rect, stride, full, &bytes[..(rect.height as usize - 1) * stride + rect.width as usize * self.format.bytes_per_pixel()])?;
+        }
+        Ok(())
+    }
+
+    fn write_band(&self, done: Rect, dst_stride: usize, full_rows: bool, bytes: &[u8]) -> Result<()> {
+        self.write_at_pan(self.current_pan(), done, dst_stride, full_rows, bytes)
+    }
+
+    fn current_pan(&self) -> (u32, u32) {
         // The console pans to scroll (vesafb ypan, fbcon): the visible area
         // starts at the current pan offset, which can change at any time.
-        let (px, py) = self.pan.as_ref().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| parse_pair(&t).ok()).unwrap_or((0, 0));
+        self.pan.as_ref().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| parse_pair(&t).ok()).unwrap_or((0, 0))
+    }
+
+    fn write_at_pan(&self, (px, py): (u32, u32), done: Rect, dst_stride: usize, full_rows: bool, bytes: &[u8]) -> Result<()> {
+        let stride = self.info.stride as usize;
+        let bpp = self.format.bytes_per_pixel();
         let offset = |y: i32, x: i32| (u64::from(py) + y as u64) * stride as u64 + (u64::from(px) + x as u64) * bpp as u64;
-        let r = if full_rows && done.width == area.width {
-            self.device.write_all_at(&self.scratch, offset(done.y, 0))
+        let r = if full_rows {
+            self.device.write_all_at(bytes, offset(done.y, 0))
         } else {
             let row = done.width as usize * bpp;
             (0..done.height as usize)
-                .try_for_each(|i| self.device.write_all_at(&self.scratch[i * dst_stride..i * dst_stride + row], offset(done.y + i as i32, done.x)))
+                .try_for_each(|i| self.device.write_all_at(&bytes[i * dst_stride..i * dst_stride + row], offset(done.y + i as i32, done.x)))
         };
         r.map_err(|e| Error::Io(std::io::Error::new(e.kind(), format!("{}: {e}", self.path.display()))))
     }

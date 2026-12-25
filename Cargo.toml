@@ -19,7 +19,9 @@ exclude = [".github/", "AGENTS.md", "CLAUDE.md"]
 [dependencies]
 
 [features]
-default = ["x11", "fbdev"]
+default = ["x11", "fbdev", "staging"]
+# Private rectangle snapshots and delayed publication on enabled presenters.
+staging = []
 # The X11 client: windows, events, keyboard, SHAPE.
 x11 = []
 # DNS for TCP displays named by host (DISPLAY=somehost:0). Without it, a

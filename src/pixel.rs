@@ -431,6 +431,12 @@ impl PixelFormat {
             return Rect { width: 0, height: 0, ..area };
         }
         out.resize(dst_stride * area.height as usize, 0);
+        self.convert_into(frame, area, dst_stride, out);
+        area
+    }
+    pub(crate) fn convert_into(&self, frame: &Frame<'_>, area: Rect, dst_stride: usize, out: &mut [u8]) {
+        let bpp = self.bytes_per_pixel();
+        let row_bytes = area.width as usize * bpp;
         let (x0, y0) = (area.x as usize, area.y as usize);
         let fast = *self == PixelFormat::XRGB8888;
         for row in 0..area.height as usize {
@@ -458,7 +464,6 @@ impl PixelFormat {
                 }
             }
         }
-        area
     }
 }
 

@@ -422,6 +422,8 @@ struct WindowState {
     /// Server-side copy of the last presented frame; exposures repaint
     /// from it.
     pixmap: Xid,
+    #[cfg(feature = "staging")]
+    target: crate::pending::Target,
     gc: Xid,
     mapped: bool,
     focus_requested: bool,
@@ -707,6 +709,8 @@ impl Connection {
                 width: w,
                 height: h,
                 pixmap,
+                #[cfg(feature = "staging")]
+                target: Default::default(),
                 gc,
                 mapped: false,
                 focus_requested: false,
@@ -954,6 +958,89 @@ impl Connection {
         let r = self.upload(pixmap, gc, done, &buf, stride).and_then(|_| self.copy_to_window(window.0, done)).and_then(|_| self.client.flush());
         self.scratch = buf;
         r
+    }
+
+    #[cfg(feature = "staging")]
+    fn staging_layout(&self, win: WindowId) -> Result<crate::pending::Layout> {
+        let (w, h) = self.window_size(win)?;
+        Ok(crate::pending::Layout {
+            id: win.xid(),
+            bounds: Rect::from_size(w, h),
+            format: self.pixel_format,
+            pad: usize::from(self.image_format.scanline_pad.max(8)) / 8,
+        })
+    }
+
+    #[cfg(feature = "staging")]
+    /// Snapshot a clipped rectangle without touching the backing pixmap.
+    pub fn stage(&self, win: WindowId, pending: &mut crate::Pending, frame: &Frame<'_>, rect: Rect) -> Result<()> {
+        pending.bind(&self.state(win)?.target)?;
+        pending.stage(self.staging_layout(win)?, frame, rect)
+    }
+
+    #[cfg(feature = "staging")]
+    /// Snapshot a clipped rectangle in strips of at most `rows` rows each.
+    /// A zero budget is invalid. A callback error cancels all staged damage.
+    pub fn stage_rows(
+        &mut self,
+        win: WindowId,
+        pending: &mut crate::Pending,
+        frame: &Frame<'_>,
+        rect: Rect,
+        rows: u32,
+        mut poll: impl FnMut(&mut Self) -> Result<()>,
+    ) -> Result<()> {
+        pending.bind(&self.state(win)?.target)?;
+        pending.stage_bands(self.staging_layout(win)?, frame, rect, rows, || poll(self))
+    }
+
+    #[cfg(feature = "staging")]
+    /// Submit staged damage. An I/O error can leave a partial repaint.
+    pub fn publish(&mut self, win: WindowId, pending: crate::Pending) -> Result<()> {
+        self.publish_batch(win, &pending, 64)
+    }
+
+    #[cfg(feature = "staging")]
+    /// Publish a borrowed update, grouping up to `batch` regions at a time.
+    /// Use a positive limit. The update stays available for another publication.
+    pub fn publish_batch(&mut self, win: WindowId, pending: &crate::Pending, batch: usize) -> Result<()> {
+        if batch == 0 {
+            return Err(Error::InvalidArgument("empty batch".into()));
+        }
+        let layout = self.staging_layout(win)?;
+        pending.check_target(&self.state(win)?.target)?;
+        pending.validate(layout)?;
+        let state = self.state(win)?;
+        let (pixmap, gc) = (state.pixmap, state.gc);
+        for (rect, bytes, stride) in pending.groups(layout, batch) {
+            let row = self.image_format.row_stride(rect.width);
+            let len = row * rect.height as usize;
+            if rect.width == layout.bounds.width {
+                self.upload(pixmap, gc, rect, &bytes[..len], row)?;
+            } else {
+                // PutImage needs packed, padded scanlines for this rectangle.
+                let mut buf = std::mem::take(&mut self.scratch);
+                buf.clear();
+                buf.resize(len, 0);
+                let n = rect.width as usize * self.pixel_format.bytes_per_pixel();
+                for (src, dst) in bytes.chunks(stride).zip(buf.chunks_exact_mut(row)) {
+                    dst[..n].copy_from_slice(&src[..n]);
+                }
+                let result = self.upload(pixmap, gc, rect, &buf, row);
+                self.scratch = buf;
+                result?;
+            }
+        }
+        // Group only the final copies: gaps are read from the committed
+        // backing pixmap after every exact upload has been submitted.
+        let mut copies = pending.groups(layout, batch);
+        while let Some((mut bounds, _, _)) = copies.next() {
+            for (r, _, _) in copies.by_ref().take(batch - 1) {
+                bounds = bounds.union(&r);
+            }
+            self.copy_to_window(win.xid(), bounds)?;
+        }
+        self.client.flush()
     }
 
     fn upload(&mut self, pixmap: Xid, gc: Xid, area: Rect, data: &[u8], stride: usize) -> Result<()> {
@@ -1367,6 +1454,10 @@ impl Connection {
         self.client.release_id(old_pixmap);
         if let Some(st) = self.windows.get_mut(&window) {
             st.pixmap = pixmap;
+            #[cfg(feature = "staging")]
+            {
+                st.target = Default::default();
+            }
             st.width = width;
             st.height = height;
         }
@@ -1538,6 +1629,14 @@ fn size_hints(window: Xid, position: Option<(i32, i32)>, w: u16, h: u16, resizab
     }
     req::change_property(PropMode::Replace, window, atom::WM_NORMAL_HINTS, atom::WM_SIZE_HINTS, PropData::U32(&hints))
 }
+
+#[cfg(all(test, feature = "staging"))]
+#[path = "../../tests/xvfb/server.rs"]
+mod server;
+
+#[cfg(all(test, feature = "staging"))]
+#[path = "connection/tests/staging.rs"]
+mod staging_tests;
 
 #[cfg(test)]
 mod tests {
