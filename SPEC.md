@@ -64,6 +64,9 @@ Planned, in this order (the nodes in `docs/graph.yaml`):
 3. Client memory, issue #1 part B: **G03** keeps palette BMPs indexed at one byte per pixel (`canvas::IndexedImage`,
    `bmp::decode_indexed`), with blits from the indexed image into a `Canvas`.
 
+4. **F04**, issue #30, shares page font metrics and monochrome glyphs between an external painter and a
+   Canvas. Static families and live X11 lookup are opt-in. The caller owns page layout and reflow.
+
 Small fixes, in any order: **F03** makes the Terminus 12 px bold comments true (issue #15), and **R04** points
 `CLAUDE.md` at `SPEC.md` and `docs/graph.yaml` for the plan (issue #6).
 
