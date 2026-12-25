@@ -92,6 +92,69 @@ fn full_present_at_16_and_24_bpp() {
 }
 
 #[test]
+#[cfg(feature = "staging")]
+fn rectangles_overlap_and_repeated_writes_keep_the_latest_pixels() {
+    for depth in [16, 24, 32] {
+        let old = [0x0000ff; 35];
+        let mut expected = old;
+        let (_s, sysfs, dev) = fake_fb(7, 5, depth, 32, None);
+        let mut fb = Framebuffer::open_paths(&sysfs, &dev).unwrap();
+        fb.present(&Frame::xrgb(&old, 7, 5).unwrap()).unwrap();
+        let before = std::fs::read(&dev).unwrap();
+        let mut pending = protolith::Pending::default();
+        // Gaps, clipped edges, a cross, and an update spanning earlier regions.
+        let changes =
+            [Rect::new(1, 1, 5, 2), Rect::new(2, 0, 2, 5), Rect::new(-2, 2, 6, 4), Rect::new(4, 0, 8, 2), Rect::new(10, 10, 2, 1), Rect::new(1, 2, 5, 2)];
+        for (i, rect) in changes.into_iter().chain(std::iter::repeat(Rect::new(2, 2, 1, 1)).take(1000)).enumerate() {
+            let pixels = std::array::from_fn::<_, 35, _>(|j| ((i * 32003 + j * 5371) & 0xffffff) as u32);
+            let frame = Frame::xrgb(&pixels, 7, 5).unwrap();
+            for (j, pixel) in expected.iter_mut().enumerate() {
+                if rect.contains((j % 7) as i32, (j / 7) as i32) {
+                    *pixel = pixels[j];
+                }
+            }
+            fb.stage(&mut pending, &frame, rect).unwrap();
+            assert_eq!(std::fs::read(&dev).unwrap(), before);
+        }
+        fb.publish(pending).unwrap();
+        check(&dev, fb.pixel_format(), 32, 7, 5, |x, y| Some(expected[(7 * y + x) as usize]));
+    }
+}
+
+#[test]
+#[cfg(feature = "staging")]
+fn bands_stay_off_the_device_until_publish() {
+    let (_s, sysfs, dev) = fake_fb(2, 2, 16, 4, None);
+    let mut fb = Framebuffer::open_paths(&sysfs, &dev).unwrap();
+    fb.clear(0x0000ff).unwrap();
+    let old = std::fs::read(&dev).unwrap();
+    let pixels = [0xff0000, 0xff0000, 0x00ff00, 0x00ff00];
+    let frame = Frame::xrgb(&pixels, 2, 2).unwrap();
+
+    let mut pending = protolith::Pending::default();
+    fb.stage(&mut pending, &frame, Rect::new(0, 0, 2, 1)).unwrap();
+    let between = std::fs::read(&dev).unwrap();
+    fb.stage(&mut pending, &frame, Rect::new(0, 1, 2, 1)).unwrap();
+    let before_publish = std::fs::read(&dev).unwrap();
+    fb.publish(pending).unwrap();
+    check(&dev, fb.pixel_format(), 4, 2, 2, |x, y| Some(pixels[(2 * y + x) as usize]));
+    assert_eq!(between, old, "first band reached the device early");
+    assert_eq!(before_publish, old, "both bands must stay private until publication");
+}
+
+#[test]
+fn separate_presents_reach_the_device_one_band_at_a_time() {
+    let (_s, sysfs, dev) = fake_fb(2, 2, 16, 4, None);
+    let mut fb = Framebuffer::open_paths(&sysfs, &dev).unwrap();
+    fb.clear(0x0000ff).unwrap();
+    let red = Frame::xrgb(&[0xff0000; 4], 2, 2).unwrap();
+    fb.present_rect(&red, Rect::new(0, 0, 2, 1)).unwrap();
+    check(&dev, fb.pixel_format(), 4, 2, 2, |_, y| Some(if y == 0 { 0xff0000 } else { 0x0000ff }));
+    fb.present_rect(&red, Rect::new(0, 1, 2, 1)).unwrap();
+    check(&dev, fb.pixel_format(), 4, 2, 2, |_, _| Some(0xff0000));
+}
+
+#[test]
 fn present_rect_writes_only_its_rectangle() {
     let (_s, sysfs, dev) = fake_fb(30, 20, 32, 30 * 4, None);
     let mut fb = Framebuffer::open_paths(&sysfs, &dev).unwrap();
@@ -177,4 +240,101 @@ fn presents_land_at_the_current_pan_offset() {
     fb.present_rect(&Frame::xrgb(&px, 8, 6).unwrap(), Rect::new(2, 1, 3, 2)).unwrap();
     let bytes = std::fs::read(&dev).unwrap();
     assert_eq!(&bytes[32 + 8..32 + 12], &[0, 0xff, 0, 0]);
+}
+
+#[test]
+#[cfg(feature = "staging")]
+fn polling_clipped_rows_preserves_pan_padding_and_damage_gaps() {
+    const W: u32 = 67;
+    const H: u32 = 7;
+    let (_s, sysfs, dev) = fake_fb_with(W, 2 * H, 16, 144, &[("mode", Some("U:67x7p-60\n")), ("pan", Some("0,0\n"))]);
+    let fb = Framebuffer::open_paths(&sysfs, &dev).unwrap();
+    let original = std::fs::read(&dev).unwrap();
+    let pixels = pattern(W, H);
+    let source = Frame::xrgb(&pixels, W, H).unwrap();
+    let mut p = protolith::Pending::default();
+    for x in 0..65 {
+        fb.stage(&mut p, &source, Rect::new(x, 0, 1, 1)).unwrap();
+    }
+    let mut calls = 0;
+    assert!(fb.stage_rows(&mut p, &source, source.bounds(), 0, |_| panic!("invalid budget")).is_err());
+    fb.stage_rows(&mut p, &source, Rect::new(-1, 1, 66, 5), 2, |_| {
+        calls += 1;
+        assert_eq!(std::fs::read(&dev).unwrap(), original);
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(calls, 2);
+    for y in 1..6 {
+        fb.stage(&mut p, &source, Rect::new(65, y, 2, 1)).unwrap();
+    }
+    assert_eq!(std::fs::read(&dev).unwrap(), original);
+    std::fs::write(sysfs.join("pan"), "0,7\n").unwrap();
+    assert!(fb.publish_batch(&p, 0).is_err());
+    assert_eq!(std::fs::read(&dev).unwrap(), original);
+    fb.publish(p).unwrap();
+    check(&dev, fb.pixel_format(), 144, W, 2 * H, |x, y| {
+        let r = y.checked_sub(H)?;
+        (r < 6 && (r != 0 || x < 65)).then(|| pixels[(r * W + x) as usize])
+    });
+}
+
+#[test]
+#[cfg(feature = "staging")]
+fn contiguous_full_rows_combine_but_skip_gaps_and_take_the_newest_write() {
+    let (_s, sysfs, dev) = fake_fb(4, 72, 16, 8, None);
+    let fb = Framebuffer::open_paths(&sysfs, &dev).unwrap();
+    let red = vec![0xff0000; 4 * 72];
+    let frame = Frame::xrgb(&red, 4, 72).unwrap();
+    let mut pending = protolith::Pending::default();
+    for y in 0..72 {
+        if y != 67 {
+            fb.stage(&mut pending, &frame, Rect::new(0, y, 4, 1)).unwrap();
+        }
+    }
+    let green = vec![0x00ff00; 4 * 72];
+    fb.stage(&mut pending, &Frame::xrgb(&green, 4, 72).unwrap(), Rect::new(1, 68, 1, 3)).unwrap();
+    fb.publish(pending).unwrap();
+    check(&dev, fb.pixel_format(), 8, 4, 72, |x, y| {
+        if y == 67 {
+            None
+        } else if x == 1 && (68..71).contains(&y) {
+            Some(0x00ff00)
+        } else {
+            Some(0xff0000)
+        }
+    });
+}
+
+#[cfg(feature = "staging")]
+#[test]
+fn cancelled_conversion_discards_earlier_damage() {
+    let (_s, sysfs, dev) = fake_fb(2, 2, 16, 4, None);
+    let fb = Framebuffer::open_paths(&sysfs, &dev).unwrap();
+    let before = std::fs::read(&dev).unwrap();
+    let frame = Frame::xrgb(&[0xff0000; 4], 2, 2).unwrap();
+    let mut p = protolith::Pending::default();
+    let area = Rect::from_size(2, 2);
+    fb.stage(&mut p, &frame, area).unwrap();
+    let error = fb.stage_rows(&mut p, &frame, area, 1, |_| Err(Error::InvalidArgument("cancel".into()))).unwrap_err();
+    assert!(matches!(error, Error::InvalidArgument(reason) if reason == "cancel"));
+    fb.publish(p).unwrap();
+    assert_eq!(std::fs::read(dev).unwrap(), before);
+}
+
+#[cfg(feature = "staging")]
+#[test]
+fn identical_layout_cannot_redirect_staged_pixels() {
+    let (_a, sys_a, dev_a) = fake_fb(2, 2, 16, 4, None);
+    let (_b, sys_b, dev_b) = fake_fb(2, 2, 16, 4, None);
+    let a = Framebuffer::open_paths(&sys_a, &dev_a).unwrap();
+    let b = Framebuffer::open_paths(&sys_b, &dev_b).unwrap();
+    let before = std::fs::read(&dev_b).unwrap();
+    let frame = Frame::xrgb(&[0xff0000; 4], 2, 2).unwrap();
+    let mut p = protolith::Pending::default();
+    let area = Rect::from_size(2, 2);
+    a.stage(&mut p, &frame, area).unwrap();
+    assert!(b.stage(&mut p, &frame, area).is_err());
+    assert!(b.publish(p).is_err());
+    assert_eq!(std::fs::read(dev_b).unwrap(), before);
 }
