@@ -59,6 +59,10 @@ Planned, in this order (the nodes in `docs/graph.yaml`):
    converted straight into `Client::out`, with no whole-window conversion buffer and no per-request copy.
 3. Client memory, issue #1 part B: **G03** keeps palette BMPs indexed at one byte per pixel (`canvas::IndexedImage`,
    `bmp::decode_indexed`), with blits from the indexed image into a `Canvas`.
+4. Staged presentation, issue #27: **C04** snapshots damage privately and yields between conversion bands.
+   **C05** publishes it to fbdev, sampling pan once per update. **X08** publishes it to X11 after **X07**,
+   within OD1's request budget. The two backends can proceed independently after their dependencies land.
+   Staging is opt-in. Immediate presentation stays available on both backends.
 
 Small fixes, in any order: **F03** makes the Terminus 12 px bold comments true (issue #15), and **R04** points
 `CLAUDE.md` at `SPEC.md` and `docs/graph.yaml` for the plan (issue #6).

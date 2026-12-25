@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| now | X04, T01, R03 | X07 | M |
+| now | X04, T01, R03 | X07, X08 | M |
 
 **Owns:** nothing new; it changes `src/x11/client.rs` (X04), its tests in `src/x11/client/tests.rs` (T01) and
 `CHANGELOG.md` (R03).
