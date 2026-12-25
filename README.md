@@ -48,6 +48,17 @@ fn main() -> protolith::Result<()> {
 Both backends implement one trait, `Present`, for code that should not care
 where its pixels go.
 
+### Staging rectangles
+
+With the default `staging` feature, start a `Pending::default()` for one
+window or framebuffer. Use `stage` to snapshot a rectangle, or `stage_rows`
+to run a callback between conversion bands. You can poll for events there.
+Later writes win where rectangles overlap. Drop the update to cancel,
+or pass it to `publish` once. X11 exposures use the previous backing
+pixels while you stage. The framebuffer samples its pan at publication.
+Publication itself can take several requests or writes and can fail
+partway through. After an I/O error repaint the whole target.
+
 ## What it doesn't
 
 Deliberately out of scope, so the crate stays small: OpenGL/Vulkan, Wayland

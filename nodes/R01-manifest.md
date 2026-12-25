@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | C03, X05, E01, E02, E03, E04, E05, E06, E07 | R02, R03 | S |
+| done | C03, X05, E01, E02, E03, E04, E05, E06, E07 | C04, R02, R03 | S |
 
 **Owns:** `Cargo.toml`, the package manifest: the crate's metadata, its empty dependency list, its features and
 its example and test targets; `rustfmt.toml`, the formatting settings; and `.gitignore`.

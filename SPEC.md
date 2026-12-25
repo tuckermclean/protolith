@@ -50,6 +50,10 @@ Done (nothing is half-built):
   needs (`become_window_manager`, frame windows, `WindowOptions::parent`, `Event::Foreign` and the WM requests),
   and `Connection::window_position` and `WindowOptions::transient_for`.
 
+**C04**, staged publication (issue #27), is imported. With the default `staging` feature, both presenters
+can collect private rectangles in `Pending`, yield during conversion and publish together. Immediate
+presentation stays available. X06 and X07 still cover output buffering and upload conversion.
+
 Planned, in this order (the nodes in `docs/graph.yaml`):
 1. **T01**: unit tests move out of the source files: each inline `#[cfg(test)] mod tests { … }` goes to a file of its
    own (`src/x11/client.rs` → `src/x11/client/tests.rs`, with `#[cfg(test)] mod tests;` left in its place), the tests

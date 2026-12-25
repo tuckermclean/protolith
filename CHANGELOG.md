@@ -20,6 +20,9 @@ Compared with the code it came from:
   non-root visual with its own colormap on 8-bit PseudoColor servers), RGBA or
   XRGB sources, partial presents, server-side scroll, backing-pixmap exposure
   handling, read-back.
+- **Staged updates** (feature `staging`, on by default): snapshot rectangles
+  privately with `stage`, service input between bands with `stage_rows`, and
+  publish the finished pixels with `publish` on X11 and fbdev.
 - **Windows**: several per connection; title, class, icon, size hints,
   undecorated, always-on-top, override-redirect, show/hide, move/resize,
   SHAPE (non-rectangular) windows, window dragging (WM hand-off or self-driven).
