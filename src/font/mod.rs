@@ -61,6 +61,9 @@ mod terminus;
 ))]
 pub use terminus::Terminus;
 
+#[cfg(any(feature = "page-sans", feature = "page-serif", feature = "page-mono"))]
+pub mod page;
+
 /// A bitmap font that draws onto a [`Canvas`].
 pub trait Font {
     /// Height of a line of text, in pixels.

@@ -2,6 +2,9 @@
 
 ## 0.1.0 — unreleased
 
+- Added optional page fonts with borrowed bitmap rows, fractional advances, a canvas painter,
+  opt-in X.Org strikes and a byte-limited X11 core font cache with built-in fallback.
+
 First release, extracted from the hand-rolled X11 backend of
 [Stele](https://github.com/tuckermclean/stele-browser) (`src/backend/x11.rs`
 and `src/backend/fb.rs` at `9b43fc0`) and rebuilt as a general-purpose crate.
